@@ -50,6 +50,9 @@ main{max-width:430px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-dire
 .note{margin:-6px 0 0;font-size:14px;color:var(--soft)}
 .chords{display:block;margin-top:4px;font-family:var(--serif);font-size:24px;word-spacing:.25em}
 .chords small{font-size:15px;color:var(--mut);word-spacing:normal}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vol{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.vol input{width:120px;min-height:44px;accent-color:#BE123C}
 .pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .pill{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 10px;border-radius:14px;text-align:left;border:2px solid var(--edge);background:#fff}
 .pill.wide{grid-column:1/-1}
@@ -102,7 +105,7 @@ main{max-width:430px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-dire
 
  <section id="listenSec" hidden>
   <div class="rule1"></div>
-  <div style="margin-top:20px"><span class="lbl">Lytt og velg</span>
+  <div style="margin-top:20px"><div class="lrow"><span class="lbl">Lytt og velg</span><label class="vol"><span>Grunntone</span><input type="range" id="lsVol" min="0" max="1.5" step="0.05" value="0.8" aria-label="Volum på grunntonen"></label></div>
    <div class="pills" id="pills"></div>
   </div>
  </section>
@@ -811,7 +814,7 @@ function renderListenState() {
 function droneStart(k) {
   if (!ls.ac) {
     ls.ac = new AC();
-    ls.out = ls.ac.createGain(); ls.out.gain.value = 0.35;
+    ls.out = ls.ac.createGain(); ls.out.gain.value = +$('lsVol').value;
     ls.lp = ls.ac.createBiquadFilter(); ls.lp.type = 'lowpass'; ls.lp.frequency.value = 1400;
     ls.lp.connect(ls.out); ls.out.connect(ls.ac.destination);
   }
@@ -856,6 +859,8 @@ $('pills').addEventListener('click', e => {
   renderListenState();
 });
 $('player').addEventListener('pause', () => { if (ls.key && view && view.audioUrl) stopListen(false); });
+$('lsVol').value = store.get('toneart.vol', 0.8);
+$('lsVol').addEventListener('input', e => { const v = +e.target.value; store.set('toneart.vol', v); if (ls.out) ls.out.gain.setTargetAtTime(v, ls.ac.currentTime, 0.05); });
 
 /* ---------- Historikk ---------- */
 function toStored(v) { const o = { ...v }; delete o.audioUrl; delete o.dlName; return o; }
