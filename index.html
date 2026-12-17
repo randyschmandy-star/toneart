@@ -21,7 +21,7 @@
 html{background:#fff}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:3px}
+button:focus-visible,label:has(:focus-visible){outline:3px solid var(--acc);outline-offset:3px}
 [hidden]{display:none!important}
 main{max-width:430px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-direction:column;gap:20px}
 .wheelwrap{position:relative;width:min(100%,308px);aspect-ratio:1;margin:0 auto}
@@ -53,6 +53,8 @@ main{max-width:430px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-dire
 .cb{background:none;border:0;padding:2px 6px;margin:0 -2px;border-radius:8px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
 .cb.sm{font-family:Inter,sans-serif;font-size:15px;color:var(--mut);padding:2px 4px;min-height:36px}
 .cb.on{background:#BE123C;color:#fff}
+.tog{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-size:14px;color:var(--soft);cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:#BE123C;margin:0}
 .lrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .vol{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
 .vol input{width:120px;min-height:44px;accent-color:#BE123C}
@@ -108,7 +110,7 @@ main{max-width:430px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-dire
 
  <section id="listenSec" hidden>
   <div class="rule1"></div>
-  <div style="margin-top:20px"><div class="lrow"><span class="lbl">Lytt og velg</span><label class="vol"><span>Grunntone</span><input type="range" id="lsVol" min="0" max="1.5" step="0.05" value="0.8" aria-label="Volum på grunntonen"></label></div>
+  <div style="margin-top:20px"><div class="lrow"><span class="lbl">Lytt og velg</span><label class="vol"><span>Grunntone</span><input type="range" id="lsVol" min="0" max="1.5" step="0.05" value="0.8" aria-label="Volum på grunntonen"></label></div><label class="tog"><input type="checkbox" id="withRec" checked><span>Spill opptaket samtidig</span></label>
    <div class="pills" id="pills"></div>
   </div>
  </section>
@@ -809,6 +811,7 @@ function renderListen(v) {
     return `<button type="button" class="pill${i === 2 ? ' wide' : ''}" data-i="${i}" aria-pressed="false" aria-label="Lytt med grunnakkorden i ${esc(kn(k))}"><span class="ic">${ICONS}</span><span><b>${esc(kn(k))}</b><span class="t">${esc(label)} · ${esc(pct(k.prob))}</span></span></button>`;
   }).join('');
   $('listenSec').hidden = false;
+  $('withRec').parentElement.hidden = !v.audioUrl;
   renderListenState();
 }
 function renderListenState() {
@@ -865,7 +868,7 @@ $('pills').addEventListener('click', e => {
   if (ls.key && sameKey(ls.key, k)) { stopListen(true); return; }
   ls.key = k; droneStart(k);
   const p = $('player');
-  if (view.audioUrl && p.paused) { if (p.ended) p.currentTime = 0; const pr = p.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  if (view.audioUrl && $('withRec').checked && p.paused) { if (p.ended) p.currentTime = 0; const pr = p.play(); if (pr && pr.catch) pr.catch(() => {}); }
   renderListenState();
 });
 $('chords').addEventListener('click', e => {
@@ -874,10 +877,12 @@ $('chords').addEventListener('click', e => {
   if (ls.key && sameKey(ls.key, k)) { stopListen(true); return; }
   ls.key = k; droneStart(k);
   const p = $('player');
-  if (view.audioUrl && p.paused) { if (p.ended) p.currentTime = 0; const pr = p.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  if (view.audioUrl && $('withRec').checked && p.paused) { if (p.ended) p.currentTime = 0; const pr = p.play(); if (pr && pr.catch) pr.catch(() => {}); }
   renderListenState();
 });
-$('player').addEventListener('pause', () => { if (ls.key && view && view.audioUrl) stopListen(false); });
+$('player').addEventListener('pause', () => { if (ls.key && view && view.audioUrl && $('withRec').checked) stopListen(false); });
+$('withRec').checked = store.get('toneart.withRec', true);
+$('withRec').addEventListener('change', e => { store.set('toneart.withRec', e.target.checked); const p = $('player'); if (!e.target.checked) { if (!p.paused) p.pause(); } else if (ls.key && view && view.audioUrl && p.paused) { const pr = p.play(); if (pr && pr.catch) pr.catch(() => {}); } });
 $('lsVol').value = store.get('toneart.vol', 0.8);
 $('lsVol').addEventListener('input', e => { const v = +e.target.value; store.set('toneart.vol', v); if (ls.out) ls.out.gain.setTargetAtTime(v, ls.ac.currentTime, 0.05); });
 
