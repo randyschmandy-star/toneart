@@ -50,6 +50,9 @@ main{max-width:430px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-dire
 .note{margin:-6px 0 0;font-size:14px;color:var(--soft)}
 .chords{display:block;margin-top:4px;font-family:var(--serif);font-size:24px;word-spacing:.25em}
 .chords small{font-size:15px;color:var(--mut);word-spacing:normal}
+.cb{background:none;border:0;padding:2px 6px;margin:0 -2px;border-radius:8px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.cb.sm{font-family:Inter,sans-serif;font-size:15px;color:var(--mut);padding:2px 4px;min-height:36px}
+.cb.on{background:#BE123C;color:#fff}
 .lrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .vol{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
 .vol input{width:120px;min-height:44px;accent-color:#BE123C}
@@ -777,10 +780,13 @@ function renderChords(v, best) {
   const box = $('chords');
   $('chordSec').hidden = false;
   if (v.chordRel < 0.15 || !tot) { box.innerHTML = '<small>Fant ingen tydelige akkorder. Tonearten er funnet ut fra tonene.</small>'; return; }
-  const dia = T.diatonicChords(best, notation).filter(d => !/dim/.test(d.name) && !d.extra);
-  const heard = [...m].filter(([, d]) => d / tot >= 0.05).sort((a, b) => b[1] - a[1]).map(([c]) => T.chordName(c, best, notation));
-  const others = dia.map(d => d.name).filter(n => !heard.includes(n));
-  box.innerHTML = esc(heard.slice(0, 6).join(' ')) + (others.length ? ` <small>· også ${esc(others.join(', '))}</small>` : '');
+  const sc = T.spellScale(best.tonic, best.mode);
+  const dia = T.diatonicChords(best, notation).map((d, i) => ({ name: d.name, tonic: sc[i] ? sc[i].pc : -1, mode: /m$/.test(d.name) ? 'min' : 'maj', bad: /dim/.test(d.name) || d.extra })).filter(d => !d.bad && d.tonic >= 0);
+  const heard = [...m].filter(([, d]) => d / tot >= 0.05).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([c]) => ({ name: T.chordName(c, best, notation), tonic: c >> 1, mode: c & 1 ? 'min' : 'maj' }));
+  const others = dia.filter(d => !heard.some(h => h.name === d.name));
+  const btn = (c, big) => `<button type="button" class="cb${big ? '' : ' sm'}" data-t="${c.tonic}" data-m="${c.mode}" aria-pressed="false" aria-label="Lytt med akkorden ${esc(c.name)}">${esc(c.name)}</button>`;
+  box.innerHTML = heard.map(c => btn(c, true)).join(' ') + (others.length ? ` <small>· også ${others.map(c => btn(c, false)).join(' ')}</small>` : '');
+  renderListenState();
 }
 
 /* ---------- Lytt og velg ---------- */
@@ -806,6 +812,10 @@ function renderListen(v) {
   renderListenState();
 }
 function renderListenState() {
+  document.querySelectorAll('#chords .cb').forEach(b => {
+    const on = !!(ls.key && ls.key.tonic === +b.dataset.t && ls.key.mode === b.dataset.m);
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  });
   document.querySelectorAll('#pills .pill').forEach(b => {
     const on = !!(ls.key && sameKey(ls.cands[+b.dataset.i], ls.key));
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
@@ -852,6 +862,15 @@ function stopListen(pausePlayer) {
 $('pills').addEventListener('click', e => {
   const b = e.target.closest('.pill'); if (!b || !view) return;
   const k = ls.cands[+b.dataset.i]; if (!k) return;
+  if (ls.key && sameKey(ls.key, k)) { stopListen(true); return; }
+  ls.key = k; droneStart(k);
+  const p = $('player');
+  if (view.audioUrl && p.paused) { if (p.ended) p.currentTime = 0; const pr = p.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  renderListenState();
+});
+$('chords').addEventListener('click', e => {
+  const b = e.target.closest('.cb'); if (!b || !view) return;
+  const k = { tonic: +b.dataset.t, mode: b.dataset.m };
   if (ls.key && sameKey(ls.key, k)) { stopListen(true); return; }
   ls.key = k; droneStart(k);
   const p = $('player');
