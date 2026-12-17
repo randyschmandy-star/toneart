@@ -343,8 +343,33 @@ for (let t = 0; t < 12; t++) for (const mode of ['maj', 'min']) {
   ROT.bass.push(rot(BASS_PROFILE[mode], t));
 }
 
-/* Diatoniske akkorder (indeks i akkordlisten: root*2 + (moll?1:0)) */
+/* Akkordindekser: 0–23 dur og moll (root*2 + moll), 24 = ingen akkord, 25–120 utvidede (25 + root*8 + type) */
+const EXT_Q = ['dim', 'aug', 'sus2', 'sus4', '7', 'maj7', 'm7', 'dim7'];
+const CHORD_IV = { maj: [0, 4, 7], min: [0, 3, 7], dim: [0, 3, 6], aug: [0, 4, 8], sus2: [0, 2, 7], sus4: [0, 5, 7], '7': [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], dim7: [0, 3, 6, 9] };
+const CHORD_SUFFIX = { maj: '', min: 'm', dim: 'dim', aug: 'aug', sus2: 'sus2', sus4: 'sus4', '7': '7', maj7: 'maj7', m7: 'm7', dim7: 'dim7' };
+const N_CHORDS = 25 + 12 * EXT_Q.length;
 function chordIdx(root, minor) { return ((root % 12 + 12) % 12) * 2 + (minor ? 1 : 0); }
+function chordIndex(root, q) {
+  const r = ((root % 12) + 12) % 12;
+  if (q === 'maj' || q === 'min') return chordIdx(r, q === 'min');
+  const k = EXT_Q.indexOf(q);
+  return k < 0 ? 24 : 25 + r * EXT_Q.length + k;
+}
+function chordInfo(c) {
+  if (c == null || c === 24 || c < 0 || c >= N_CHORDS) return null;
+  const root = c < 24 ? c >> 1 : Math.floor((c - 25) / EXT_Q.length);
+  const quality = c < 24 ? (c & 1 ? 'min' : 'maj') : EXT_Q[(c - 25) % EXT_Q.length];
+  return { root, quality, iv: CHORD_IV[quality] };
+}
+// Dur- eller mollakkorden en utvidet akkord regnes som når tonearten vurderes (G7 → G, Am7 → Am); -1 = ingen
+function baseChord(c) {
+  const i = chordInfo(c);
+  if (!i) return -1;
+  if (c < 24) return c;
+  if (i.quality === '7' || i.quality === 'maj7' || i.quality === 'sus2' || i.quality === 'sus4') return chordIdx(i.root, 0);
+  if (i.quality === 'm7') return chordIdx(i.root, 1);
+  return -1;
+}
 function keyChordSet(t, mode) {
   return mode === 'maj'
     ? [chordIdx(t, 0), chordIdx(t + 2, 1), chordIdx(t + 4, 1), chordIdx(t + 5, 0), chordIdx(t + 7, 0), chordIdx(t + 9, 1)]
@@ -353,17 +378,20 @@ function keyChordSet(t, mode) {
 function chordKeyScore(segs, t, mode) {
   let total = 0, fit = 0, tonic = 0;
   const set = keyChordSet(t, mode), ton = chordIdx(t, mode === 'min'), dom = chordIdx(t + 7, 0);
-  const real = segs.filter(s => s.c < 24);
-  for (const s of real) { const d = s.end - s.start; total += d; if (set.includes(s.c)) fit += d; if (s.c === ton) tonic += d; }
+  // forminsket på ledetonen (og ii° i moll) og forstørret III i moll hører også til tonearten
+  const extra = mode === 'maj' ? [chordIndex(t + 11, 'dim'), chordIndex(t + 11, 'dim7')]
+    : [chordIndex(t + 2, 'dim'), chordIndex(t + 11, 'dim'), chordIndex(t + 11, 'dim7'), chordIndex(t + 3, 'aug')];
+  const real = segs.filter(s => s.c !== 24 && chordInfo(s.c)).map(s => ({ c: s.c, b: baseChord(s.c), d: s.end - s.start }));
+  for (const s of real) { total += s.d; if (set.includes(s.b) || extra.includes(s.c)) fit += s.d; if (s.b === ton) tonic += s.d; }
   if (total <= 0) return 0;
   let sc = 0.6 * fit / total + 0.8 * tonic / total;
-  const long = real.filter(s => s.end - s.start >= 0.6);
+  const long = real.filter(s => s.d >= 0.6);
   if (long.length) {
-    if (long[long.length - 1].c === ton) sc += 0.12;
-    if (long[0].c === ton) sc += 0.06;
+    if (long[long.length - 1].b === ton) sc += 0.12;
+    if (long[0].b === ton) sc += 0.06;
   }
   let cad = 0;
-  for (let i = 1; i < real.length; i++) if (real[i].c === ton && real[i - 1].c === dom) cad++;
+  for (let i = 1; i < real.length; i++) if (real[i].b === ton && real[i - 1].b === dom) cad++;
   sc += Math.min(0.15, 0.05 * cad);
   return sc;
 }
@@ -387,16 +415,32 @@ function scoreKeys(chroma, bass, segs, chordRel) {
 }
 
 /* ---------- Akkorder ---------- */
+// Utvidede akkorder må passe tydelig bedre enn dur og moll for å bli valgt
+let EXT_PEN = { dim: 0.05, aug: 0.07, sus2: 0.06, sus4: 0.05, '7': 0.012, maj7: 0.025, m7: 0.008, dim7: 0.06 };
+// Tersen skal ikke høres i sus-akkorder, og de utvidede akkordene vil helst ha grunntonen i bassen
+const CHORD_AVOID = { sus2: [3, 4], sus4: [3, 4] }, AVOID_W = 0.6, EXT_BASS_W = 0.06;
 const CHORD_TPL = [];
-for (let r = 0; r < 12; r++) for (const minor of [0, 1]) CHORD_TPL.push([r, (r + (minor ? 3 : 4)) % 12, (r + 7) % 12]);
-function chordSims(x, b, out) { // x, b: kroma og bass (12), out: 25 verdier
+for (let c = 0; c < N_CHORDS; c++) {
+  const i = chordInfo(c);
+  CHORD_TPL.push(i ? { root: i.root, q: i.quality, pcs: i.iv.map(v => (i.root + v) % 12), avoid: (CHORD_AVOID[i.quality] || []).map(v => (i.root + v) % 12) } : null);
+}
+function chordSims(x, b, out) { // x, b: kroma og bass (12), out: N_CHORDS verdier
   let nx = 0; for (let i = 0; i < 12; i++) nx += x[i] * x[i];
   nx = Math.sqrt(nx);
   let bm = 0; for (let i = 0; i < 12; i++) if (b[i] > bm) bm = b[i];
-  for (let c = 0; c < 24; c++) {
+  for (let c = 0; c < N_CHORDS; c++) {
     const t = CHORD_TPL[c];
-    let s = nx > 0 ? (x[t[0]] + x[t[1]] + x[t[2]]) / (Math.sqrt(3) * nx) : 0;
-    if (bm > 0) s += 0.12 * b[t[0]] / bm - 0.06 * (1 - Math.max(b[t[0]], b[t[1]], b[t[2]]) / bm);
+    if (!t) continue;
+    const p = t.pcs;
+    let sum = 0, bmax = 0;
+    for (let k = 0; k < p.length; k++) { sum += x[p[k]]; if (b[p[k]] > bmax) bmax = b[p[k]]; }
+    let s = nx > 0 ? sum / (Math.sqrt(p.length) * nx) : 0;
+    if (bm > 0) s += 0.12 * b[t.root] / bm - 0.06 * (1 - bmax / bm);
+    if (c > 24) {
+      s -= EXT_PEN[t.q];
+      if (nx > 0) { let a = 0; for (const v of t.avoid) if (x[v] > a) a = x[v]; s -= AVOID_W * a / nx; }
+      if (bm > 0) s -= EXT_BASS_W * (1 - b[t.root] / bm);
+    }
     out[c] = s;
   }
   out[24] = nx > 0 ? N_SIM : 1;
@@ -421,7 +465,7 @@ function viterbiChords(chromaFr, bassFr, hopSec, totalSec) {
   const half = Math.max(1, Math.round(SMOOTH_SEC / hopSec));
   const sc = smoothFrames(chromaFr, half), sb = smoothFrames(bassFr, half);
   const switchCost = SWITCH_COST * (0.046 / hopSec); // kostnad for akkordbytte, uavhengig av hopp-lengde
-  const S = 25, back = new Uint8Array(n * S), sims = new Float64Array(S);
+  const S = N_CHORDS, back = new Uint8Array(n * S), sims = new Float64Array(S);
   let dp = new Float64Array(S), nd = new Float64Array(S);
   const zero = new Float64Array(12);
   const simsAll = new Float32Array(n * S);
@@ -458,7 +502,7 @@ function viterbiChords(chromaFr, bassFr, hopSec, totalSec) {
     segs = out;
   }
   let ws = 0, wd = 0;
-  for (const s of segs) if (s.c < 24) { ws += s.sim; wd += s.k; }
+  for (const s of segs) if (s.c !== 24) { ws += s.sim; wd += s.k; }
   const meanSim = wd ? ws / wd : 0;
   for (const s of segs) { s.score = s.sim / s.k; delete s.sim; delete s.k; }
   if (segs.length) segs[segs.length - 1].end = Math.max(segs[segs.length - 1].end, totalSec || 0);
@@ -578,7 +622,7 @@ class Live {
     this.tacc = { x: 0, y: 0, w: 0 }; this.G = new Float64Array(12); this.B = new Float64Array(12);
     this.recent = []; this.labels = []; this.maxRms = 0; this.voiced = 0; this.frames = 0;
     this.cur = { note: null, chord: null, chroma: new Float64Array(12), rms: 0 };
-    this.tmpC = new Float64Array(12); this.tmpB = new Float64Array(12); this.sims = new Float64Array(25);
+    this.tmpC = new Float64Array(12); this.tmpB = new Float64Array(12); this.sims = new Float64Array(N_CHORDS);
   }
   push(chunk) {
     let off = 0;
@@ -617,7 +661,7 @@ class Live {
     const sc = new Float64Array(12), sb = new Float64Array(12);
     for (const r of this.recent) if (r) for (let k = 0; k < 12; k++) { sc[k] += r.c[k]; sb[k] += r.b[k]; }
     chordSims(sc, sb, this.sims);
-    let bi = 0; for (let k = 1; k < 24; k++) if (this.sims[k] > this.sims[bi]) bi = k;
+    let bi = 0; for (let k = 1; k < N_CHORDS; k++) if (k !== 24 && this.sims[k] > this.sims[bi]) bi = k;
     this.cur.chord = this.sims[bi] > 0.72 ? { c: bi, sim: this.sims[bi] } : null;
     this.labels.push(this.cur.chord ? bi : 24);
     this.hopSec = hopSec;
@@ -704,9 +748,10 @@ function keyName(key, notation) {
 }
 function pcName(pc, key, notation) { const s = spellPc(pc, key); return noteName(s.letter, s.acc, notation); }
 function chordName(c, key, notation) {
-  if (c >= 24) return '–';
-  const root = c >> 1, minor = c & 1, s = spellPc(root, key);
-  return chordRootName(s.letter, s.acc, notation) + (minor ? 'm' : '');
+  const i = chordInfo(c);
+  if (!i) return '–';
+  const s = spellPc(i.root, key);
+  return chordRootName(s.letter, s.acc, notation) + CHORD_SUFFIX[i.quality];
 }
 function diatonicChords(key, notation) {
   const sc = spellScale(key.tonic, key.mode);
@@ -723,7 +768,7 @@ function relations(a, b) {
   return '';
 }
 
-const api = { analyze, Live, scoreKeys, keyName, pcName, chordName, diatonicChords, spellScale, noteName, relations, isRelative, tempo, _internal: { plan, spectrum, findPeaks, frameChroma, set(o) { if (o.switchCost != null) SWITCH_COST = o.switchCost; if (o.smooth != null) SMOOTH_SEC = o.smooth; if (o.nsim != null) N_SIM = o.nsim; } } };
+const api = { analyze, Live, scoreKeys, keyName, pcName, chordName, chordInfo, chordIndex, diatonicChords, spellScale, noteName, relations, isRelative, tempo, _internal: { plan, spectrum, findPeaks, frameChroma, set(o) { if (o.switchCost != null) SWITCH_COST = o.switchCost; if (o.smooth != null) SMOOTH_SEC = o.smooth; if (o.nsim != null) N_SIM = o.nsim; if (o.extPen) EXT_PEN = Object.assign({}, EXT_PEN, o.extPen); } } };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.Toneart = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -822,15 +867,15 @@ function render(v) {
 }
 function renderChords(v, best) {
   const m = new Map(); let tot = 0;
-  for (const s of v.chords) if (s.c < 24) { const d = s.end - s.start; tot += d; m.set(s.c, (m.get(s.c) || 0) + d); }
+  for (const s of v.chords) if (s.c !== 24 && T.chordInfo(s.c)) { const d = s.end - s.start; tot += d; m.set(s.c, (m.get(s.c) || 0) + d); }
   const box = $('chords');
   $('chordSec').hidden = false;
   if (v.chordRel < 0.15 || !tot) { box.innerHTML = '<small>Fant ingen tydelige akkorder. Tonearten er funnet ut fra tonene.</small>'; return; }
   const sc = T.spellScale(best.tonic, best.mode);
-  const dia = T.diatonicChords(best, notation).map((d, i) => ({ name: d.name, tonic: sc[i] ? sc[i].pc : -1, mode: /m$/.test(d.name) ? 'min' : 'maj', bad: /dim/.test(d.name) || d.extra })).filter(d => !d.bad && d.tonic >= 0);
-  const heard = [...m].filter(([, d]) => d / tot >= 0.05).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([c]) => ({ name: T.chordName(c, best, notation), tonic: c >> 1, mode: c & 1 ? 'min' : 'maj' }));
+  const dia = T.diatonicChords(best, notation).map((d, i) => ({ name: d.name, c: sc[i] && !d.extra ? T.chordIndex(sc[i].pc, /dim$/.test(d.name) ? 'dim' : /m$/.test(d.name) ? 'min' : 'maj') : 24 })).filter(d => d.c !== 24);
+  const heard = [...m].filter(([, d]) => d / tot >= 0.05).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([c]) => ({ name: T.chordName(c, best, notation), c }));
   const others = dia.filter(d => !heard.some(h => h.name === d.name));
-  const btn = (c, big) => `<button type="button" class="cb${big ? '' : ' sm'}" data-t="${c.tonic}" data-m="${c.mode}" aria-pressed="false" aria-label="Lytt med akkorden ${esc(c.name)}">${esc(c.name)}</button>`;
+  const btn = (c, big) => `<button type="button" class="cb${big ? '' : ' sm'}" data-c="${c.c}" aria-pressed="false" aria-label="Lytt med akkorden ${esc(c.name)}">${esc(c.name)}</button>`;
   box.innerHTML = heard.map(c => btn(c, true)).join(' ') + (others.length ? ` <small>· også ${others.map(c => btn(c, false)).join(' ')}</small>` : '');
   renderListenState();
 }
@@ -860,7 +905,8 @@ function renderListen(v) {
 }
 function renderListenState() {
   document.querySelectorAll('#chords .cb').forEach(b => {
-    const on = !!(ls.key && ls.key.tonic === +b.dataset.t && ls.key.mode === b.dataset.m);
+    const i = T.chordInfo(+b.dataset.c);
+    const on = !!(ls.key && i && ls.key.tonic === i.root && ls.key.mode === i.quality);
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
   });
   document.querySelectorAll('#pills .pill').forEach(b => {
@@ -880,10 +926,11 @@ function droneStart(k) {
   droneFade();
   const now = ac.currentTime, g = ac.createGain();
   g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + 0.35); g.connect(ls.lp);
-  // Grunntone (også en oktav under), ters og kvint, stemt likt med opptaket
-  const tune = (view && view.tuningCents) || 0, r = 48 + k.tonic, third = k.mode === 'maj' ? 4 : 3;
+  // Grunntone (også en oktav under) og resten av akkorden, stemt likt med opptaket
+  const tune = (view && view.tuningCents) || 0, r = 48 + k.tonic;
+  const iv = k.iv || (k.mode === 'min' ? [0, 3, 7] : [0, 4, 7]);
   const oscs = [];
-  for (const [m, a] of [[r - 12, 0.8], [r, 1], [r + third, 0.5], [r + 7, 0.7]]) {
+  for (const [m, a] of [[r - 12, 0.8]].concat(iv.map(v => [r + v, v === 0 ? 1 : v === 7 ? 0.7 : 0.5]))) {
     const f = 440 * Math.pow(2, (m - 69) / 12 + tune / 1200);
     for (const det of [-5, 5]) {
       const o = ac.createOscillator(), og = ac.createGain();
@@ -917,7 +964,8 @@ $('pills').addEventListener('click', e => {
 });
 $('chords').addEventListener('click', e => {
   const b = e.target.closest('.cb'); if (!b || !view) return;
-  const k = { tonic: +b.dataset.t, mode: b.dataset.m };
+  const i = T.chordInfo(+b.dataset.c); if (!i) return;
+  const k = { tonic: i.root, mode: i.quality, iv: i.iv };
   if (ls.key && sameKey(ls.key, k)) { stopListen(true); return; }
   ls.key = k; droneStart(k);
   const p = $('player');
