@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toneart</title>
+<meta name="description" content="Finn tonearten til en låt: spill inn med mikrofonen eller last opp en lydfil.">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toneart">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0A0A0A;--mut:#525252;--soft:#404040;--line:#D4D4D4;--pale:#F5F5F5;--edge:#E5E5E5;--acc:#BE123C;--serif:Fraunces,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:3px}
+[hidden]{display:none!important}
+main{max-width:430px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-direction:column;gap:20px}
+.wheelwrap{position:relative;width:min(100%,308px);aspect-ratio:1;margin:0 auto}
+#wheel{width:100%;height:100%;display:block}
+#wheel text{font-family:var(--serif);pointer-events:none}
+.rec{position:absolute;left:50%;top:50%;width:30.5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 8px #fff,0 0 0 calc(8px + var(--lvl,0) * 18px) rgba(190,18,60,.22);transition:box-shadow .08s linear,transform .15s}
+.rec:active{transform:translate(-50%,-50%) scale(.96)}
+.rec .stop{display:none;width:28%;aspect-ratio:1;border-radius:4px;background:#fff}
+.rec.on .mic{display:none}.rec.on .stop{display:block}
+.rec .spin{display:none;width:32%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;border-right-color:transparent;animation:spin 1s linear infinite}
+.rec.busy .mic,.rec.busy .stop{display:none}.rec.busy .spin{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hint{text-align:center;font-size:14px;color:var(--soft);margin:-8px 0 0;min-height:1.5em;font-variant-numeric:tabular-nums}
+.rule2{height:2px;background:var(--ink)}
+.rule1{height:1px;background:var(--line)}
+.keyrow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.kname{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap}
+.kname h1{margin:0;font-family:var(--serif);font-weight:600;line-height:.78;letter-spacing:-.05em}
+.kname .mode{font-family:var(--serif);font-style:italic;line-height:1;padding-bottom:4px}
+.kname .pre{display:block;width:100%;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.intro{margin:0;font-family:var(--serif);font-size:24px;line-height:1.25}
+.stats{margin:0;display:flex;flex-direction:column;gap:14px;padding-bottom:4px;text-align:left}
+.lbl{display:block;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.stats dd{margin:4px 0 0;font-family:var(--serif);font-size:28px;line-height:1.1;white-space:nowrap}
+.stats small,.chords small{font-family:Inter,sans-serif;font-size:13px}
+.note{margin:-6px 0 0;font-size:14px;color:var(--soft)}
+.chords{display:block;margin-top:4px;font-family:var(--serif);font-size:24px;word-spacing:.25em}
+.chords small{font-size:15px;color:var(--mut);word-spacing:normal}
+.pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.pill{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 10px;border-radius:14px;text-align:left;border:2px solid var(--edge);background:#fff}
+.pill.wide{grid-column:1/-1}
+.pill.on{border-color:var(--ink)}
+.pill .ic{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;flex:none;background:var(--pale)}
+.pill.on .ic{background:var(--acc);color:#fff}
+.pill .bars{display:none}.pill.on .bars{display:block}.pill.on .play{display:none}
+.pill b{display:block;font-family:var(--serif);font-size:18px;font-weight:600;line-height:1.2}
+.pill span.t{display:block;font-size:12px;color:var(--mut)}
+.links{display:flex;flex-direction:column;align-items:center;gap:0}
+.link{display:inline-flex;align-items:center;min-height:44px;background:none;border:0;color:var(--soft);font-size:14px;text-decoration:underline;cursor:pointer}
+.link input{position:absolute;opacity:0;width:1px;height:1px}
+.err{margin:0;background:#FFF1F2;color:#881337;border-radius:12px;padding:10px 12px;font-size:15px}
+.hhead{display:flex;justify-content:space-between;align-items:center}
+.hlist{display:flex;flex-direction:column;margin-top:6px}
+.hi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;min-height:56px}
+.hi b{font-family:var(--serif);font-size:20px;font-weight:600}
+.hi em{font-style:normal;color:var(--mut);font-size:14px;align-self:center}
+.hi span{grid-column:1/-1;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+ <div class="wheelwrap">
+  <svg id="wheel" viewBox="0 0 320 320" role="img" aria-label="Kvintsirkelen med sannsynlige tonearter"></svg>
+  <button id="rec" class="rec" type="button" aria-label="Start opptak">
+   <svg class="mic" width="34%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+   <span class="stop"></span><span class="spin"></span>
+  </button>
+ </div>
+ <p class="hint" id="hint" aria-live="polite">Trykk i midten for å ta opp</p>
+ <p class="err" id="err" role="alert" hidden></p>
+ <div class="rule2"></div>
+
+ <p class="intro" id="intro">Syng, spill eller hold telefonen mot musikken i 15–30 sekunder.</p>
+ <div class="keyrow" id="keyRow" hidden>
+  <div class="kname"><span class="pre" id="kPre" hidden>Foreløpig</span><h1 id="kLetter">G</h1><span class="mode" id="kMode">dur</span></div>
+  <dl class="stats">
+   <div><dt class="lbl">Sikkerhet</dt><dd id="sConf">–</dd></div>
+   <div><dt class="lbl">Tempo</dt><dd id="sTempo">–</dd></div>
+  </dl>
+ </div>
+ <p class="note" id="note" hidden></p>
+
+ <section id="chordSec" hidden>
+  <div class="rule1"></div>
+  <div style="margin-top:20px"><span class="lbl">Akkorder</span><span class="chords" id="chords"></span></div>
+ </section>
+
+ <section id="listenSec" hidden>
+  <div class="rule1"></div>
+  <div style="margin-top:20px"><span class="lbl">Lytt og velg</span>
+   <div class="pills" id="pills"></div>
+  </div>
+ </section>
+
+ <div class="links">
+  <label class="link" id="fileLink">eller analyser en lydfil<input type="file" id="file" accept="audio/*,video/*"></label>
+  <a class="link" id="dlRec" download hidden>Last ned opptaket</a>
+ </div>
+ <audio id="player" preload="metadata" hidden></audio>
+
+ <section id="histSec" hidden>
+  <div class="hhead"><span class="lbl">Tidligere</span><button class="link" type="button" id="clearHist">Tøm listen</button></div>
+  <div class="hlist" id="hist"></div>
+ </section>
+</main>
+
+<script>
+/* Toneart – analysekjerne. Ren JavaScript, kjører i nettleser og Node.
+   Kromagram fra spektraltopper (med stemmingsestimat og demping av overtoner),
+   tonearts-score fra profiler + bass + akkorder, akkordgjenkjenning (Viterbi), tempo. */
+(function (root) {
+'use strict';
+
+/* ---------- FFT ---------- */
+const plans = new Map();
+function plan(n) {
+  let p = plans.get(n);
+  if (p) return p;
+  const rev = new Uint32Array(n), bits = Math.round(Math.log2(n));
+  for (let i = 0; i < n; i++) { let r = 0, x = i; for (let b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; } rev[i] = r; }
+  const cos = new Float64Array(n / 2), sin = new Float64Array(n / 2);
+  for (let i = 0; i < n / 2; i++) { cos[i] = Math.cos(-2 * Math.PI * i / n); sin[i] = Math.sin(-2 * Math.PI * i / n); }
+  const win = new Float64Array(n);
+  for (let i = 0; i < n; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / n);
+  p = { n, rev, cos, sin, win, re: new Float64Array(n), im: new Float64Array(n), mag: new Float64Array(n / 2), pre: new Float64Array(n / 2 + 1) };
+  plans.set(n, p);
+  return p;
+}
+function fft(p) {
+  const { n, rev, cos, sin, re, im } = p;
+  for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let size = 2; size <= n; size <<= 1) {
+    const half = size >> 1, step = n / size;
+    for (let i = 0; i < n; i += size) {
+      for (let j = 0, k = 0; j < half; j++, k += step) {
+        const a = i + j, b = a + half, c = cos[k], s = sin[k];
+        const tr = re[b] * c - im[b] * s, ti = re[b] * s + im[b] * c;
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+      }
+    }
+  }
+}
+/* Fyller p.mag med amplitudespekteret til rammen som starter i x[start]. Returnerer RMS. */
+function spectrum(p, x, start) {
+  const { n, win, re, im, mag } = p;
+  let ss = 0;
+  for (let i = 0; i < n; i++) {
+    const j = start + i, v = j >= 0 && j < x.length ? x[j] : 0;
+    ss += v * v; re[i] = v * win[i]; im[i] = 0;
+  }
+  fft(p);
+  for (let k = 0; k < n / 2; k++) mag[k] = Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+  return Math.sqrt(ss / n);
+}
+
+/* ---------- Spektraltopper ---------- */
+const PEAK_FMIN = 40, PEAK_FMAX = 5000, MAX_PEAKS = 90;
+function findPeaks(p, sr) {
+  const { n, mag, pre } = p, binHz = sr / n, L = mag.length;
+  const k0 = Math.max(3, Math.floor(PEAK_FMIN / binHz)), k1 = Math.min(L - 4, Math.ceil(PEAK_FMAX / binHz));
+  let max = 0;
+  for (let k = k0; k <= k1; k++) if (mag[k] > max) max = mag[k];
+  if (max <= 1e-9) return { peaks: new Float32Array(0), max: 0 };
+  pre[0] = 0;
+  for (let k = 0; k < L; k++) pre[k + 1] = pre[k] + mag[k];
+  const floor = max * 0.0056; // -45 dB
+  const found = [];
+  for (let k = k0; k <= k1; k++) {
+    const m = mag[k];
+    if (m < floor || !(m > mag[k - 1] && m >= mag[k + 1] && m > mag[k - 2] && m >= mag[k + 2])) continue;
+    const w = Math.max(4, Math.round(k * 0.18)), a = Math.max(0, k - w), b = Math.min(L - 1, k + w);
+    const env = (pre[b + 1] - pre[a]) / (b - a + 1);
+    if (m < 3 * env) continue;
+    const l = Math.log(mag[k - 1] + 1e-12), c = Math.log(m + 1e-12), r = Math.log(mag[k + 1] + 1e-12);
+    const den = l - 2 * c + r;
+    let d = den < 0 ? 0.5 * (l - r) / den : 0;
+    if (d > 0.5) d = 0.5; else if (d < -0.5) d = -0.5;
+    found.push((k + d) * binHz, Math.exp(c - 0.25 * (l - r) * d));
+  }
+  let arr = found;
+  if (found.length / 2 > MAX_PEAKS) { // behold de sterkeste, sortert på frekvens
+    const idx = []; for (let i = 0; i < found.length; i += 2) idx.push(i);
+    idx.sort((x, y) => found[y + 1] - found[x + 1]);
+    const keep = idx.slice(0, MAX_PEAKS).sort((x, y) => x - y);
+    arr = []; for (const i of keep) arr.push(found[i], found[i + 1]);
+  }
+  return { peaks: Float32Array.from(arr), max };
+}
+
+/* ---------- Stemming ---------- */
+function tuningAccumulate(acc, peaks, max) {
+  for (let i = 0; i < peaks.length; i += 2) {
+    const f = peaks[i]; if (f < 80 || f > 2000) continue;
+    const r = peaks[i + 1] / max; if (r < 0.03) continue;
+    const s = 12 * Math.log2(f / 440), d = s - Math.round(s), w = r;
+    acc.x += w * Math.cos(2 * Math.PI * d); acc.y += w * Math.sin(2 * Math.PI * d); acc.w += w;
+  }
+}
+function tuningFrom(acc) {
+  if (acc.w < 1e-6) return { cents: 0, strength: 0 };
+  return { cents: Math.atan2(acc.y, acc.x) / (2 * Math.PI) * 100, strength: Math.hypot(acc.x, acc.y) / acc.w };
+}
+
+/* ---------- Kroma per ramme ---------- */
+const HARM_FACTOR = [1, 1, 1, 0.35, 1, 0.3, 0.4, 0.15, 1]; // indeks = harmonisk nr.
+const AMP_POW = 0.6;
+function freqWeight(f) {
+  if (f < 50) return 0;
+  if (f < 80) return 0.5 + 0.5 * (f - 50) / 30;
+  if (f <= 1300) return 1;
+  if (f <= 3000) return 1 - 0.7 * (f - 1300) / 1700;
+  return 0;
+}
+function nearestPeak(peaks, target) { // binærsøk i frekvenssortert flat liste
+  let lo = 0, hi = peaks.length / 2 - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (peaks[mid * 2] < target) lo = mid + 1; else hi = mid; }
+  let best = lo;
+  if (lo > 0 && Math.abs(peaks[(lo - 1) * 2] - target) < Math.abs(peaks[lo * 2] - target)) best = lo - 1;
+  return best;
+}
+/* Fyller chroma[12] og bass[12]. Returnerer vekter-summen. */
+function frameChroma(peaks, max, tuningCents, chroma, bass) {
+  chroma.fill(0); bass.fill(0);
+  const np = peaks.length / 2;
+  if (!np || max <= 0) return 0;
+  let total = 0;
+  for (let i = 0; i < np; i++) {
+    const f = peaks[i * 2], a = peaks[i * 2 + 1];
+    const fw = freqWeight(f);
+    if (fw <= 0 && !(f >= 40 && f <= 260)) continue;
+    let factor = 1;
+    for (let h = 2; h <= 8; h++) {
+      const t = f / h; if (t < 40) break;
+      if (HARM_FACTOR[h] >= factor) continue;
+      const j = nearestPeak(peaks, t);
+      if (j === i) continue;
+      const fq = peaks[j * 2];
+      if (Math.abs(1200 * Math.log2(fq * h / f)) < 35 && peaks[j * 2 + 1] >= 0.1 * a) factor = HARM_FACTOR[h];
+    }
+    const v = Math.pow(a / max, AMP_POW) * factor;
+    const s = 12 * Math.log2(f / 440) - tuningCents / 100 + 69, m = Math.round(s), d = s - m;
+    const w = Math.cos(Math.PI * d) ** 2, pc = ((m % 12) + 12) % 12;
+    if (fw > 0) { chroma[pc] += v * w * fw; total += v * w * fw; }
+    if (f >= 40 && f <= 260) bass[pc] += v * w;
+  }
+  return total;
+}
+function normMax(a) { let m = 0; for (const v of a) if (v > m) m = v; if (m > 0) for (let i = 0; i < a.length; i++) a[i] /= m; return m; }
+function normSum(a) { let s = 0; for (const v of a) s += v; if (s > 0) for (let i = 0; i < a.length; i++) a[i] /= s; return s; }
+
+/* ---------- Toneartsprofiler ---------- */
+const PROFILES = [
+  { maj: [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88], // Krumhansl–Kessler
+    min: [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17] },
+  { maj: [0.748, 0.060, 0.488, 0.082, 0.670, 0.460, 0.096, 0.715, 0.104, 0.366, 0.057, 0.400], // Temperley
+    min: [0.712, 0.084, 0.474, 0.618, 0.049, 0.460, 0.105, 0.747, 0.404, 0.067, 0.133, 0.330] },
+  { maj: [0.238, 0.006, 0.111, 0.006, 0.137, 0.094, 0.016, 0.214, 0.009, 0.080, 0.008, 0.081], // Albrecht–Shanahan
+    min: [0.220, 0.006, 0.104, 0.123, 0.019, 0.103, 0.012, 0.214, 0.062, 0.022, 0.061, 0.052] },
+];
+// Hvor ofte trinnene er grunntone i bassen
+const BASS_PROFILE = {
+  maj: [1.0, 0, 0.3, 0, 0.2, 0.55, 0, 0.65, 0, 0.45, 0.05, 0.05],
+  min: [1.0, 0, 0.1, 0.45, 0, 0.5, 0, 0.6, 0.5, 0, 0.45, 0.05],
+};
+function corr(a, b) {
+  let ma = 0, mb = 0; for (let i = 0; i < 12; i++) { ma += a[i]; mb += b[i]; }
+  ma /= 12; mb /= 12;
+  let sab = 0, saa = 0, sbb = 0;
+  for (let i = 0; i < 12; i++) { const x = a[i] - ma, y = b[i] - mb; sab += x * y; saa += x * x; sbb += y * y; }
+  return saa > 0 && sbb > 0 ? sab / Math.sqrt(saa * sbb) : 0;
+}
+function rot(p, t) { const o = new Array(12); for (let i = 0; i < 12; i++) o[i] = p[(i - t + 12) % 12]; return o; }
+const ROT = { prof: [], bass: [] };
+for (let t = 0; t < 12; t++) for (const mode of ['maj', 'min']) {
+  ROT.prof.push({ t, mode, ps: PROFILES.map(P => rot(P[mode], t)) });
+  ROT.bass.push(rot(BASS_PROFILE[mode], t));
+}
+
+/* Diatoniske akkorder (indeks i akkordlisten: root*2 + (moll?1:0)) */
+function chordIdx(root, minor) { return ((root % 12 + 12) % 12) * 2 + (minor ? 1 : 0); }
+function keyChordSet(t, mode) {
+  return mode === 'maj'
+    ? [chordIdx(t, 0), chordIdx(t + 2, 1), chordIdx(t + 4, 1), chordIdx(t + 5, 0), chordIdx(t + 7, 0), chordIdx(t + 9, 1)]
+    : [chordIdx(t, 1), chordIdx(t + 3, 0), chordIdx(t + 5, 1), chordIdx(t + 7, 1), chordIdx(t + 7, 0), chordIdx(t + 8, 0), chordIdx(t + 10, 0)];
+}
+function chordKeyScore(segs, t, mode) {
+  let total = 0, fit = 0, tonic = 0;
+  const set = keyChordSet(t, mode), ton = chordIdx(t, mode === 'min'), dom = chordIdx(t + 7, 0);
+  const real = segs.filter(s => s.c < 24);
+  for (const s of real) { const d = s.end - s.start; total += d; if (set.includes(s.c)) fit += d; if (s.c === ton) tonic += d; }
+  if (total <= 0) return 0;
+  let sc = 0.6 * fit / total + 0.8 * tonic / total;
+  const long = real.filter(s => s.end - s.start >= 0.6);
+  if (long.length) {
+    if (long[long.length - 1].c === ton) sc += 0.12;
+    if (long[0].c === ton) sc += 0.06;
+  }
+  let cad = 0;
+  for (let i = 1; i < real.length; i++) if (real[i].c === ton && real[i - 1].c === dom) cad++;
+  sc += Math.min(0.15, 0.05 * cad);
+  return sc;
+}
+
+const W_PROF = 1.0, W_BASS = 0.3, W_CHORD = 0.45, MINOR_BIAS = 0.04, TEMP = 0.06;
+function scoreKeys(chroma, bass, segs, chordRel) {
+  const hasBass = bass && bass.some(v => v > 0);
+  const out = [];
+  for (let i = 0; i < 24; i++) {
+    const k = ROT.prof[i];
+    let P = 0; for (const p of k.ps) P += corr(chroma, p); P /= k.ps.length;
+    const B = hasBass ? corr(bass, ROT.bass[i]) : 0;
+    const C = segs && segs.length ? chordKeyScore(segs, k.t, k.mode) : 0;
+    out.push({ tonic: k.t, mode: k.mode, P, B, C, S: W_PROF * P + W_BASS * (0.3 + 0.7 * chordRel) * B + W_CHORD * chordRel * C + (k.mode === 'min' ? MINOR_BIAS : 0) });
+  }
+  const mx = Math.max(...out.map(o => o.S));
+  let z = 0; for (const o of out) { o.e = Math.exp((o.S - mx) / TEMP); z += o.e; }
+  for (const o of out) { o.prob = o.e / z; delete o.e; }
+  out.sort((a, b) => b.S - a.S);
+  return out;
+}
+
+/* ---------- Akkorder ---------- */
+const CHORD_TPL = [];
+for (let r = 0; r < 12; r++) for (const minor of [0, 1]) CHORD_TPL.push([r, (r + (minor ? 3 : 4)) % 12, (r + 7) % 12]);
+function chordSims(x, b, out) { // x, b: kroma og bass (12), out: 25 verdier
+  let nx = 0; for (let i = 0; i < 12; i++) nx += x[i] * x[i];
+  nx = Math.sqrt(nx);
+  let bm = 0; for (let i = 0; i < 12; i++) if (b[i] > bm) bm = b[i];
+  for (let c = 0; c < 24; c++) {
+    const t = CHORD_TPL[c];
+    let s = nx > 0 ? (x[t[0]] + x[t[1]] + x[t[2]]) / (Math.sqrt(3) * nx) : 0;
+    if (bm > 0) s += 0.12 * b[t[0]] / bm - 0.06 * (1 - Math.max(b[t[0]], b[t[1]], b[t[2]]) / bm);
+    out[c] = s;
+  }
+  out[24] = nx > 0 ? N_SIM : 1;
+  return out;
+}
+function smoothFrames(frames, half) { // frames: array av Float64Array(12) eller null (stille)
+  const n = frames.length, out = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const s = new Float64Array(12); let cnt = 0;
+    for (let j = Math.max(0, i - half); j <= Math.min(n - 1, i + half); j++) {
+      const f = frames[j]; if (!f) continue; cnt++;
+      for (let k = 0; k < 12; k++) s[k] += f[k];
+    }
+    out[i] = frames[i] && cnt ? s : null;
+  }
+  return out;
+}
+let SWITCH_COST = 1.0, SMOOTH_SEC = 0.3, N_SIM = 0.4;
+function viterbiChords(chromaFr, bassFr, hopSec, totalSec) {
+  const n = chromaFr.length;
+  if (!n) return { segs: [], rel: 0 };
+  const half = Math.max(1, Math.round(SMOOTH_SEC / hopSec));
+  const sc = smoothFrames(chromaFr, half), sb = smoothFrames(bassFr, half);
+  const switchCost = SWITCH_COST * (0.046 / hopSec); // kostnad for akkordbytte, uavhengig av hopp-lengde
+  const S = 25, back = new Uint8Array(n * S), sims = new Float64Array(S);
+  let dp = new Float64Array(S), nd = new Float64Array(S);
+  const zero = new Float64Array(12);
+  const simsAll = new Float32Array(n * S);
+  for (let i = 0; i < n; i++) {
+    if (sc[i]) chordSims(sc[i], sb[i] || zero, sims); else { sims.fill(0); sims[24] = 1; }
+    simsAll.set(sims, i * S);
+    if (i === 0) { dp.set(sims); continue; }
+    let bi = 0; for (let c = 1; c < S; c++) if (dp[c] > dp[bi]) bi = c;
+    for (let c = 0; c < S; c++) {
+      const stay = dp[c], sw = dp[bi] - switchCost;
+      if (stay >= sw) { nd[c] = stay + sims[c]; back[i * S + c] = c; } else { nd[c] = sw + sims[c]; back[i * S + c] = bi; }
+    }
+    const t = dp; dp = nd; nd = t;
+  }
+  let c = 0; for (let k = 1; k < S; k++) if (dp[k] > dp[c]) c = k;
+  const path = new Uint8Array(n);
+  for (let i = n - 1; i >= 0; i--) { path[i] = c; c = back[i * S + c]; }
+  // segmenter
+  let segs = [];
+  for (let i = 0; i < n; i++) {
+    const last = segs[segs.length - 1];
+    if (last && last.c === path[i]) { last.end = (i + 1) * hopSec; last.sim += simsAll[i * S + path[i]]; last.k++; }
+    else segs.push({ c: path[i], start: i * hopSec, end: (i + 1) * hopSec, sim: simsAll[i * S + path[i]], k: 1 });
+  }
+  // slå sammen korte biter
+  const minDur = 0.35;
+  for (let pass = 0; pass < 2; pass++) {
+    const out = [];
+    for (const s of segs) {
+      const prev = out[out.length - 1];
+      if (prev && (s.end - s.start < minDur || prev.c === s.c)) { prev.end = s.end; prev.sim += s.sim; prev.k += s.k; }
+      else out.push({ ...s });
+    }
+    segs = out;
+  }
+  let ws = 0, wd = 0;
+  for (const s of segs) if (s.c < 24) { ws += s.sim; wd += s.k; }
+  const meanSim = wd ? ws / wd : 0;
+  for (const s of segs) { s.score = s.sim / s.k; delete s.sim; delete s.k; }
+  if (segs.length) segs[segs.length - 1].end = Math.max(segs[segs.length - 1].end, totalSec || 0);
+  return { segs, meanSim, rel: Math.max(0, Math.min(1, (meanSim - 0.66) / 0.2)) };
+}
+
+/* ---------- Tempo ---------- */
+function tempo(x, sr) {
+  const n = 1024, hop = 256, p = plan(n), fr = sr / hop;
+  const frames = Math.floor((x.length - n) / hop);
+  if (frames < fr * 6) return null;
+  const kMax = Math.min(n / 2, Math.round(6000 / (sr / n)));
+  const prev = new Float64Array(kMax), env = new Float64Array(frames);
+  for (let i = 0; i < frames; i++) {
+    spectrum(p, x, i * hop);
+    let flux = 0;
+    for (let k = 1; k < kMax; k++) { const l = Math.log(1 + 100 * p.mag[k]); const d = l - prev[k]; if (d > 0) flux += d; prev[k] = l; }
+    env[i] = i ? flux : 0;
+  }
+  const w = Math.round(fr * 0.5), o = new Float64Array(frames);
+  let acc = 0; const pre = new Float64Array(frames + 1);
+  for (let i = 0; i < frames; i++) pre[i + 1] = pre[i] + env[i];
+  for (let i = 0; i < frames; i++) {
+    const a = Math.max(0, i - w), b = Math.min(frames - 1, i + w);
+    o[i] = Math.max(0, env[i] - (pre[b + 1] - pre[a]) / (b - a + 1));
+    acc += o[i] * o[i];
+  }
+  if (acc <= 0) return null;
+  const lagMin = Math.floor(fr * 60 / 220), lagMax = Math.ceil(fr * 60 / 50);
+  const ac = new Float64Array(2 * lagMax + 2);
+  for (let L = 0; L < ac.length && L < frames; L++) { let s = 0; for (let i = 0; i + L < frames; i++) s += o[i] * o[i + L]; ac[L] = s / (frames - L); }
+  let best = -1, bestS = -Infinity;
+  const sc = new Float64Array(lagMax + 2);
+  for (let L = lagMin; L <= lagMax; L++) {
+    const bpm = 60 * fr / L;
+    const prior = Math.exp(-0.5 * (Math.log2(bpm / 120) / 0.9) ** 2);
+    const h = L / 2, hl = Math.floor(h), half = ac[hl] + (ac[hl + 1] - ac[hl]) * (h - hl);
+    sc[L] = (ac[L] + 0.5 * (ac[2 * L] || 0) + 0.5 * half) * prior;
+    if (sc[L] > bestS) { bestS = sc[L]; best = L; }
+  }
+  const hb = Math.round(best / 2);
+  if (60 * fr / best < 95 && hb >= lagMin && sc[hb] >= 0.85 * sc[best]) { best = hb; bestS = sc[hb]; }
+  let d = 0;
+  if (best > lagMin && best < lagMax) { const a = sc[best - 1], b = sc[best], c = sc[best + 1], den = a - 2 * b + c; if (den < 0) d = 0.5 * (a - c) / den; }
+  const conf = ac[best] / ac[0];
+  return { bpm: 60 * fr / (best + d), conf };
+}
+
+/* ---------- Analyse av hele signalet ---------- */
+const tick = () => new Promise(r => setTimeout(r, 0));
+async function analyze(x, sr, onProgress) {
+  const n = sr > 32000 ? 16384 : 8192, hop = n / 8, p = plan(n), hopSec = hop / sr;
+  const count = Math.max(1, Math.floor((x.length - n / 2) / hop));
+  const fr = [], tacc = { x: 0, y: 0, w: 0 };
+  let t0 = Date.now();
+  for (let i = 0; i < count; i++) {
+    const rms = spectrum(p, x, i * hop - n / 2);
+    const { peaks, max } = findPeaks(p, sr);
+    fr.push({ rms, peaks, max });
+    if (max > 0) tuningAccumulate(tacc, peaks, max);
+    if (Date.now() - t0 > 40) { t0 = Date.now(); if (onProgress) onProgress(0.75 * i / count); await tick(); }
+  }
+  const tun = tuningFrom(tacc);
+  const tuning = tun.strength > 0.08 ? tun.cents : 0;
+  const rmsSorted = fr.map(f => f.rms).sort((a, b) => a - b);
+  const p95 = rmsSorted[Math.floor(rmsSorted.length * 0.95)] || 0;
+  const silent = Math.max(1e-4, 0.015 * p95);
+  const chromaFr = [], bassFr = [], G = new Float64Array(12), B = new Float64Array(12);
+  const tmpC = new Float64Array(12), tmpB = new Float64Array(12);
+  let voiced = 0;
+  for (const f of fr) {
+    if (f.rms < silent || !f.max || !f.peaks.length) { chromaFr.push(null); bassFr.push(null); continue; }
+    const tot = frameChroma(f.peaks, f.max, tuning, tmpC, tmpB);
+    if (tot <= 0) { chromaFr.push(null); bassFr.push(null); continue; }
+    voiced++;
+    const c = Float64Array.from(tmpC), b = Float64Array.from(tmpB);
+    normMax(c); normMax(b);
+    const w = Math.sqrt(Math.min(1, f.rms / (0.25 * p95)));
+    for (let k = 0; k < 12; k++) { G[k] += w * c[k]; B[k] += w * b[k]; }
+    chromaFr.push(c); bassFr.push(b);
+  }
+  if (onProgress) onProgress(0.8);
+  await tick();
+  const ch = viterbiChords(chromaFr, bassFr, hopSec, x.length / sr);
+  if (onProgress) onProgress(0.85);
+  await tick();
+  const chroma = Array.from(G), bass = Array.from(B);
+  normSum(chroma); normSum(bass);
+  const keys = scoreKeys(chroma, bass, ch.segs, ch.rel);
+  const tp = tempo(x, sr);
+  if (onProgress) onProgress(1);
+  return {
+    duration: x.length / sr, voicedSec: voiced * hopSec, tuningCents: tuning, tuningStrength: tun.strength,
+    chroma, bass, keys, chords: ch.segs, chordMeanSim: ch.meanSim, chordRel: ch.rel,
+    tempo: tp, confidence: confidenceOf(keys, voiced * hopSec),
+  };
+}
+function confidenceOf(keys, voicedSec) {
+  const [a, b] = keys;
+  const rel = isRelative(a, b);
+  let level = a.prob > 0.75 ? 'høy' : a.prob > 0.45 ? 'middels' : 'lav';
+  if (voicedSec < 5 && level === 'høy') level = 'middels';
+  if (voicedSec < 2.5) level = 'lav';
+  return { level, top: a.prob, ambiguousRelative: rel && b.prob > 0.25 };
+}
+function isRelative(a, b) {
+  if (!a || !b || a.mode === b.mode) return false;
+  const maj = a.mode === 'maj' ? a : b, min = a.mode === 'maj' ? b : a;
+  return (maj.tonic + 9) % 12 === min.tonic;
+}
+
+/* ---------- Live-analyse ---------- */
+class Live {
+  constructor(sr) {
+    this.sr = sr; this.n = sr > 32000 ? 16384 : 8192; this.hop = this.n / 4;
+    this.p = plan(this.n); this.buf = new Float32Array(this.n + this.hop * 2); this.len = 0;
+    this.tacc = { x: 0, y: 0, w: 0 }; this.G = new Float64Array(12); this.B = new Float64Array(12);
+    this.recent = []; this.labels = []; this.maxRms = 0; this.voiced = 0; this.frames = 0;
+    this.cur = { note: null, chord: null, chroma: new Float64Array(12), rms: 0 };
+    this.tmpC = new Float64Array(12); this.tmpB = new Float64Array(12); this.sims = new Float64Array(25);
+  }
+  push(chunk) {
+    let off = 0;
+    while (off < chunk.length) {
+      const take = Math.min(chunk.length - off, this.buf.length - this.len);
+      this.buf.set(chunk.subarray(off, off + take), this.len); this.len += take; off += take;
+      while (this.len >= this.n) {
+        this.frame(this.buf.subarray(0, this.n));
+        this.buf.copyWithin(0, this.hop, this.len); this.len -= this.hop;
+      }
+    }
+  }
+  frame(x) {
+    const { p, sr } = this, hopSec = this.hop / sr;
+    const rms = spectrum(p, x, 0);
+    this.frames++;
+    this.maxRms = Math.max(this.maxRms * 0.9995, rms);
+    this.cur.rms = rms;
+    const { peaks, max } = findPeaks(p, sr);
+    if (rms < Math.max(0.0015, 0.04 * this.maxRms) || !max || !peaks.length) {
+      this.cur.note = null; this.cur.chord = null; this.cur.chroma.fill(0);
+      this.labels.push(24); this.recent.push(null); if (this.recent.length > 8) this.recent.shift();
+      return;
+    }
+    tuningAccumulate(this.tacc, peaks, max);
+    const tun = tuningFrom(this.tacc), tuning = tun.strength > 0.08 && this.frames > 10 ? tun.cents : 0;
+    frameChroma(peaks, max, tuning, this.tmpC, this.tmpB);
+    const c = Float64Array.from(this.tmpC), b = Float64Array.from(this.tmpB);
+    normMax(c); normMax(b);
+    const w = Math.sqrt(Math.min(1, rms / (0.25 * this.maxRms)));
+    for (let k = 0; k < 12; k++) { this.G[k] += w * c[k]; this.B[k] += w * b[k]; }
+    this.voiced++;
+    this.cur.chroma = c;
+    this.cur.note = strongestNote(peaks);
+    this.recent.push({ c, b }); if (this.recent.length > 8) this.recent.shift();
+    const sc = new Float64Array(12), sb = new Float64Array(12);
+    for (const r of this.recent) if (r) for (let k = 0; k < 12; k++) { sc[k] += r.c[k]; sb[k] += r.b[k]; }
+    chordSims(sc, sb, this.sims);
+    let bi = 0; for (let k = 1; k < 24; k++) if (this.sims[k] > this.sims[bi]) bi = k;
+    this.cur.chord = this.sims[bi] > 0.72 ? { c: bi, sim: this.sims[bi] } : null;
+    this.labels.push(this.cur.chord ? bi : 24);
+    this.hopSec = hopSec;
+  }
+  snapshot() {
+    const hopSec = this.hop / this.sr, voicedSec = this.voiced * hopSec;
+    const chroma = Array.from(this.G), bass = Array.from(this.B);
+    normSum(chroma); normSum(bass);
+    const segs = [];
+    this.labels.forEach((c, i) => {
+      const l = segs[segs.length - 1];
+      if (l && l.c === c) l.end = (i + 1) * hopSec; else segs.push({ c, start: i * hopSec, end: (i + 1) * hopSec });
+    });
+    const merged = segs.filter(s => s.c === 24 || s.end - s.start >= 0.4);
+    const keys = voicedSec > 0.8 ? scoreKeys(chroma, bass, merged, 0.6) : null;
+    return {
+      voicedSec, keys, chroma, cur: this.cur, confidence: keys ? confidenceOf(keys, voicedSec) : null,
+      tuningCents: tuningFrom(this.tacc).cents,
+    };
+  }
+}
+/* Sterkeste grunntone i en ramme (harmonisk sum) – gir midi-tall med desimaler (A4 = 440 Hz) */
+function strongestNote(peaks) {
+  const np = peaks.length / 2;
+  let best = null, bestS = 0;
+  for (let i = 0; i < np; i++) {
+    const f0 = peaks[i * 2]; if (f0 < 60 || f0 > 1500) continue;
+    let s = 0;
+    for (let h = 1; h <= 6; h++) {
+      const j = nearestPeak(peaks, f0 * h);
+      if (Math.abs(1200 * Math.log2(peaks[j * 2] / (f0 * h))) < 30) s += Math.sqrt(peaks[j * 2 + 1]) / Math.sqrt(h);
+    }
+    if (s > bestS) { bestS = s; best = f0; }
+  }
+  return best ? 69 + 12 * Math.log2(best / 440) : null;
+}
+
+/* ---------- Navn og stavemåte ---------- */
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'], LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
+const MAJ_TONIC = [['C', 0], ['D', -1], ['D', 0], ['E', -1], ['E', 0], ['F', 0], ['F', 1], ['G', 0], ['A', -1], ['A', 0], ['B', -1], ['B', 0]];
+const MIN_TONIC = [['C', 0], ['C', 1], ['D', 0], ['E', -1], ['E', 0], ['F', 0], ['F', 1], ['G', 0], ['G', 1], ['A', 0], ['B', -1], ['B', 0]];
+function noteName(letter, acc, notation) {
+  if (notation === 'no') {
+    if (letter === 'B') return acc === 0 ? 'H' : acc === -1 ? 'B' : acc === 1 ? 'Hiss' : 'Bess';
+    if (acc === 0) return letter;
+    if (acc === 1) return letter + 'iss';
+    if (acc === 2) return letter + 'ississ';
+    if (acc === -1) return letter === 'E' ? 'Ess' : letter === 'A' ? 'Ass' : letter + 'ess';
+    return letter + 'essess';
+  }
+  return letter + (acc > 0 ? '♯'.repeat(acc) : '♭'.repeat(-acc));
+}
+function chordRootName(letter, acc, notation) { // akkordsymbol: H/B i norsk, ellers ♯/♭
+  if (notation === 'no' && letter === 'B') return acc === 0 ? 'H' : acc === -1 ? 'B' : noteName(letter, acc, 'int');
+  return noteName(letter, acc, 'int');
+}
+const INTERVALS = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10] };
+function spellScale(tonic, mode) {
+  const [L, A] = (mode === 'maj' ? MAJ_TONIC : MIN_TONIC)[tonic];
+  const li = LETTERS.indexOf(L);
+  return INTERVALS[mode].map((iv, i) => {
+    const letter = LETTERS[(li + i) % 7], pc = (tonic + iv) % 12;
+    const acc = ((pc - LETTER_PC[(li + i) % 7] + 18) % 12) - 6;
+    return { letter, acc, pc };
+  });
+}
+function spellPc(pc, key) { // stav en tonehøydeklasse i lys av tonearten
+  if (key) {
+    const sc = spellScale(key.tonic, key.mode), hit = sc.find(s => s.pc === pc);
+    if (hit) return hit;
+    const flats = sc.reduce((s, x) => s + x.acc, 0) < 0;
+    const sharpMap = [['C', 0], ['C', 1], ['D', 0], ['D', 1], ['E', 0], ['F', 0], ['F', 1], ['G', 0], ['G', 1], ['A', 0], ['A', 1], ['B', 0]];
+    const flatMap = [['C', 0], ['D', -1], ['D', 0], ['E', -1], ['E', 0], ['F', 0], ['G', -1], ['G', 0], ['A', -1], ['A', 0], ['B', -1], ['B', 0]];
+    const [letter, acc] = (flats ? flatMap : sharpMap)[pc];
+    return { letter, acc, pc };
+  }
+  const [letter, acc] = MAJ_TONIC[pc];
+  return { letter, acc, pc };
+}
+function keyName(key, notation) {
+  const [L, A] = (key.mode === 'maj' ? MAJ_TONIC : MIN_TONIC)[key.tonic];
+  const nm = noteName(L, A, notation);
+  return key.mode === 'maj' ? nm + '-dur' : nm.toLowerCase() + '-moll';
+}
+function pcName(pc, key, notation) { const s = spellPc(pc, key); return noteName(s.letter, s.acc, notation); }
+function chordName(c, key, notation) {
+  if (c >= 24) return '–';
+  const root = c >> 1, minor = c & 1, s = spellPc(root, key);
+  return chordRootName(s.letter, s.acc, notation) + (minor ? 'm' : '');
+}
+function diatonicChords(key, notation) {
+  const sc = spellScale(key.tonic, key.mode);
+  const q = key.mode === 'maj' ? ['', 'm', 'm', '', '', 'm', 'dim'] : ['m', 'dim', '', 'm', 'm', '', ''];
+  const rn = key.mode === 'maj' ? ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'] : ['i', 'ii°', 'III', 'iv', 'v', 'VI', 'VII'];
+  const list = sc.map((s, i) => ({ roman: rn[i], name: chordRootName(s.letter, s.acc, notation) + q[i], main: [0, 3, 4].includes(i) }));
+  if (key.mode === 'min') list.push({ roman: 'V', name: chordRootName(sc[4].letter, sc[4].acc, notation), main: true, extra: true });
+  return list;
+}
+function relations(a, b) {
+  if (isRelative(a, b)) return 'parallelltoneart';
+  if (a.tonic === b.tonic && a.mode !== b.mode) return 'varianttoneart';
+  if (a.mode === b.mode && ((a.tonic - b.tonic + 12) % 12 === 7 || (b.tonic - a.tonic + 12) % 12 === 7)) return 'nabotoneart';
+  return '';
+}
+
+const api = { analyze, Live, scoreKeys, keyName, pcName, chordName, diatonicChords, spellScale, noteName, relations, isRelative, tempo, _internal: { plan, spectrum, findPeaks, frameChroma, set(o) { if (o.switchCost != null) SWITCH_COST = o.switchCost; if (o.smooth != null) SMOOTH_SEC = o.smooth; if (o.nsim != null) N_SIM = o.nsim; } } };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.Toneart = api;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+{
+const T = window.Toneart;
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const notation = store.get('toneart.notation', 'no');
+let history = store.get('toneart.hist.v1', []);
+let view = null;      // resultatet som vises nå
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const kn = k => T.keyName(k, notation);
+const pct = p => p < 0.005 ? 'under 1 %' : Math.min(99, Math.round(p * 100)) + ' %';
+const sameKey = (a, b) => !!(a && b && a.tonic === b.tonic && a.mode === b.mode);
+const mainKey = v => (v.chosen && v.keys.find(k => sameKey(k, v.chosen))) || v.keys[0];
+const fmtTime = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+
+/* ---------- Kvintsirkelen ---------- */
+function drawWheel(keys, best) {
+  const cx = 160, cy = 160;
+  const prob = new Map();
+  if (keys) for (const k of keys) prob.set(k.tonic + k.mode, k.prob);
+  const pt = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  const arc = (r0, r1, a0, a1) => {
+    const [x0, y0] = pt(r1, a0), [x1, y1] = pt(r1, a1), [x2, y2] = pt(r0, a1), [x3, y3] = pt(r0, a0);
+    return `M${x0.toFixed(1)},${y0.toFixed(1)}A${r1},${r1} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}A${r0},${r0} 0 0 0 ${x3.toFixed(1)},${y3.toFixed(1)}Z`;
+  };
+  let s = '';
+  for (let i = 0; i < 12; i++) {
+    const g = 0.012, a0 = (i * 30 - 105) * Math.PI / 180 + g, a1 = (i * 30 - 75) * Math.PI / 180 - g, am = (a0 + a1) / 2;
+    const maj = { tonic: (i * 7) % 12, mode: 'maj' }, min = { tonic: (i * 7 + 9) % 12, mode: 'min' };
+    for (const [k, r0, r1] of [[maj, 112, 156], [min, 74, 109]]) {
+      const p = prob.get(k.tonic + k.mode) || 0, isBest = sameKey(k, best);
+      let fill = '#F5F5F5', tc = '#262626', fw = 400;
+      if (isBest) { fill = '#BE123C'; tc = '#FFFFFF'; fw = 600; }
+      else if (p > 0.004) {
+        const a = Math.min(0.85, 0.15 + 0.85 * Math.sqrt(p));
+        fill = `rgba(190,18,60,${a.toFixed(2)})`; tc = a > 0.55 ? '#FFFFFF' : '#4C0519'; fw = a > 0.3 ? 600 : 400;
+      }
+      s += `<path d="${arc(r0, r1, a0, a1)}" fill="${fill}"/>`;
+      const name = kn(k).split('-')[0], big = k.mode === 'maj';
+      const fs = big ? (name.length > 3 ? 13 : 17) : (name.length > 3 ? 11 : 14);
+      const [tx, ty] = pt((r0 + r1) / 2, am);
+      s += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="${fw}" fill="${tc}">${esc(name)}</text>`;
+    }
+  }
+  $('wheel').innerHTML = s;
+}
+
+/* ---------- Toneart i stor skrift ---------- */
+function showKey(k, pre) {
+  const [letter, ...rest] = kn(k).split('-');
+  const mode = rest.join('-');
+  const size = letter.length <= 1 ? 150 : letter.length === 2 ? 112 : letter.length === 3 ? 86 : 72;
+  $('kLetter').textContent = letter;
+  $('kLetter').style.fontSize = size + 'px';
+  $('kMode').textContent = mode;
+  $('kMode').style.fontSize = Math.max(30, Math.round(size * 0.32)) + 'px';
+  $('kPre').hidden = !pre;
+  $('intro').hidden = true;
+  $('keyRow').hidden = false;
+}
+function resetTop(text) {
+  $('intro').hidden = false; $('intro').textContent = text || 'Syng, spill eller hold telefonen mot musikken i 15–30 sekunder.';
+  $('keyRow').hidden = true; $('note').hidden = true;
+  drawWheel(null, null);
+}
+
+/* ---------- Visning av resultat ---------- */
+function render(v) {
+  if (v !== view) stopListen(true);
+  view = v;
+  const best = mainKey(v), chosen = !sameKey(best, v.keys[0]);
+  showKey(best, false);
+  $('sConf').innerHTML = chosen ? 'valgt' : esc(pct(v.keys[0].prob));
+  const tp = v.tempo;
+  $('sTempo').innerHTML = tp && tp.conf > 0.12 && v.voicedSec >= 6 ? `${Math.round(tp.bpm)} <small>BPM</small>` : '–';
+  const note = $('note');
+  if (chosen) { note.hidden = false; note.textContent = `Valgt av deg. Appen foreslo ${kn(v.keys[0])}.`; }
+  else if (v.confidence.level === 'lav') { note.hidden = false; note.textContent = v.voicedSec < 5 ? 'Opptaket var kort. Prøv et lengre opptak, gjerne med refrenget.' : 'Usikkert svar. Bruk «Lytt og velg» for å høre hvilken toneart som passer.'; }
+  else note.hidden = true;
+  renderChords(v, best);
+  renderListen(v);
+  $('player').src = v.audioUrl || '';
+  const dl = $('dlRec');
+  dl.hidden = !(v.audioUrl && v.dlName);
+  if (!dl.hidden) { dl.href = v.audioUrl; dl.download = v.dlName; }
+  drawWheel(v.keys, best);
+  $('hint').textContent = 'Trykk i midten for å ta opp på nytt';
+}
+function renderChords(v, best) {
+  const m = new Map(); let tot = 0;
+  for (const s of v.chords) if (s.c < 24) { const d = s.end - s.start; tot += d; m.set(s.c, (m.get(s.c) || 0) + d); }
+  const box = $('chords');
+  $('chordSec').hidden = false;
+  if (v.chordRel < 0.15 || !tot) { box.innerHTML = '<small>Fant ingen tydelige akkorder. Tonearten er funnet ut fra tonene.</small>'; return; }
+  const dia = T.diatonicChords(best, notation).filter(d => !/dim/.test(d.name) && !d.extra);
+  const heard = [...m].filter(([, d]) => d / tot >= 0.05).sort((a, b) => b[1] - a[1]).map(([c]) => T.chordName(c, best, notation));
+  const others = dia.map(d => d.name).filter(n => !heard.includes(n));
+  box.innerHTML = esc(heard.slice(0, 6).join(' ')) + (others.length ? ` <small>· også ${esc(others.join(', '))}</small>` : '');
+}
+
+/* ---------- Lytt og velg ---------- */
+// Spiller opptaket med grunnakkorden til en kandidat svakt under, så øret kan avgjøre.
+const ls = { ac: null, out: null, lp: null, voice: null, key: null, cands: [] };
+function listenCands(v) {
+  const top = v.keys[0], out = [top];
+  const add = k => { if (k && out.length < 3 && !out.some(o => sameKey(o, k))) out.push(k); };
+  const relT = top.mode === 'maj' ? (top.tonic + 9) % 12 : (top.tonic + 3) % 12;
+  add(v.keys.find(k => k.tonic === relT && k.mode !== top.mode));
+  for (const k of v.keys.slice(1)) add(k);
+  return out;
+}
+const ICONS = '<svg class="play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="bars" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 10v4M9 6v12M13 9v6M17 5v14M21 10v4"/></svg>';
+function renderListen(v) {
+  ls.cands = listenCands(v);
+  const top = v.keys[0];
+  $('pills').innerHTML = ls.cands.map((k, i) => {
+    const label = sameKey(k, top) ? 'appens forslag' : (T.relations(top, k) || 'alternativ');
+    return `<button type="button" class="pill${i === 2 ? ' wide' : ''}" data-i="${i}" aria-pressed="false" aria-label="Lytt med grunnakkorden i ${esc(kn(k))}"><span class="ic">${ICONS}</span><span><b>${esc(kn(k))}</b><span class="t">${esc(label)} · ${esc(pct(k.prob))}</span></span></button>`;
+  }).join('');
+  $('listenSec').hidden = false;
+  renderListenState();
+}
+function renderListenState() {
+  document.querySelectorAll('#pills .pill').forEach(b => {
+    const on = !!(ls.key && sameKey(ls.cands[+b.dataset.i], ls.key));
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  });
+}
+function droneStart(k) {
+  if (!ls.ac) {
+    ls.ac = new AC();
+    ls.out = ls.ac.createGain(); ls.out.gain.value = 0.35;
+    ls.lp = ls.ac.createBiquadFilter(); ls.lp.type = 'lowpass'; ls.lp.frequency.value = 1400;
+    ls.lp.connect(ls.out); ls.out.connect(ls.ac.destination);
+  }
+  const ac = ls.ac;
+  if (ac.state === 'suspended') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
+  droneFade();
+  const now = ac.currentTime, g = ac.createGain();
+  g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + 0.35); g.connect(ls.lp);
+  // Grunntone (også en oktav under), ters og kvint, stemt likt med opptaket
+  const tune = (view && view.tuningCents) || 0, r = 48 + k.tonic, third = k.mode === 'maj' ? 4 : 3;
+  const oscs = [];
+  for (const [m, a] of [[r - 12, 0.8], [r, 1], [r + third, 0.5], [r + 7, 0.7]]) {
+    const f = 440 * Math.pow(2, (m - 69) / 12 + tune / 1200);
+    for (const det of [-5, 5]) {
+      const o = ac.createOscillator(), og = ac.createGain();
+      o.type = 'triangle'; o.frequency.value = f; o.detune.value = det; og.gain.value = 0.11 * a;
+      o.connect(og); og.connect(g); o.start(now); oscs.push(o);
+    }
+  }
+  ls.voice = { g, oscs };
+}
+function droneFade() {
+  const v = ls.voice; if (!v || !ls.ac) return;
+  ls.voice = null;
+  const now = ls.ac.currentTime;
+  v.g.gain.cancelScheduledValues(now); v.g.gain.setValueAtTime(v.g.gain.value, now); v.g.gain.linearRampToValueAtTime(0, now + 0.3);
+  for (const o of v.oscs) o.stop(now + 0.35);
+}
+function stopListen(pausePlayer) {
+  const was = !!ls.key;
+  ls.key = null; droneFade();
+  if (pausePlayer) { const p = $('player'); if (!p.paused) p.pause(); }
+  if (was) renderListenState();
+}
+$('pills').addEventListener('click', e => {
+  const b = e.target.closest('.pill'); if (!b || !view) return;
+  const k = ls.cands[+b.dataset.i]; if (!k) return;
+  if (ls.key && sameKey(ls.key, k)) { stopListen(true); return; }
+  ls.key = k; droneStart(k);
+  const p = $('player');
+  if (view.audioUrl && p.paused) { if (p.ended) p.currentTime = 0; const pr = p.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  renderListenState();
+});
+$('player').addEventListener('pause', () => { if (ls.key && view && view.audioUrl) stopListen(false); });
+
+/* ---------- Historikk ---------- */
+function toStored(v) { const o = { ...v }; delete o.audioUrl; delete o.dlName; return o; }
+function saveHist(v) {
+  history.unshift(toStored(v));
+  history = history.slice(0, 20);
+  store.set('toneart.hist.v1', history);
+  renderHist();
+}
+function renderHist() {
+  $('histSec').hidden = !history.length;
+  $('hist').innerHTML = history.map((h, i) => {
+    const d = new Date(h.t), k = mainKey(h);
+    return `<button type="button" class="hi" data-i="${i}"><b>${esc(kn(k))}</b><em>${sameKey(k, h.keys[0]) ? pct(h.keys[0].prob) : 'valgt av deg'}</em><span>${esc(h.src)} · ${d.toLocaleDateString('nb-NO')} kl. ${d.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}</span></button>`;
+  }).join('');
+}
+$('hist').addEventListener('click', e => {
+  const b = e.target.closest('.hi'); if (!b) return;
+  const h = history[+b.dataset.i]; if (!h) return;
+  render({ ...h });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+let clearArmed = 0;
+$('clearHist').addEventListener('click', () => {
+  if (Date.now() - clearArmed > 4000) { clearArmed = Date.now(); $('clearHist').textContent = 'Trykk igjen for å slette alle'; setTimeout(() => { $('clearHist').textContent = 'Tøm listen'; }, 4000); return; }
+  history = []; store.set('toneart.hist.v1', history); renderHist(); $('clearHist').textContent = 'Tøm listen';
+});
+
+/* ---------- Lydhjelpere ---------- */
+const AC = window.AudioContext || window.webkitAudioContext;
+const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+function decode(ab) {
+  const ctx = new OAC(1, 1, 44100);
+  return new Promise((res, rej) => { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
+}
+async function toMono22k(buf, maxSec) {
+  const sr = 22050, dur = Math.min(buf.duration, maxSec || 1e9), len = Math.max(1, Math.ceil(dur * sr));
+  const oc = new OAC(1, len, sr), src = oc.createBufferSource();
+  src.buffer = buf; src.connect(oc.destination); src.start(0);
+  const out = await new Promise((res, rej) => { oc.oncomplete = e => res(e.renderedBuffer); const p = oc.startRendering(); if (p && p.then) p.then(res, rej); });
+  return out.getChannelData(0);
+}
+function makeBuffer(pcm, sr) {
+  let b;
+  try { b = new AudioBuffer({ length: pcm.length, numberOfChannels: 1, sampleRate: sr }); }
+  catch (e) { b = new OAC(1, 1, sr).createBuffer(1, pcm.length, sr); }
+  b.getChannelData(0).set(pcm);
+  return b;
+}
+function wavBlob(pcm, sr) {
+  const n = pcm.length, buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true);
+  dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
+  dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * 2, true);
+  // Løft svake opptak til jevn styrke, så avspillingen står i forhold til grunnakkorden
+  let peak = 0; for (let i = 0; i < n; i++) { const a = Math.abs(pcm[i]); if (a > peak) peak = a; }
+  const gain = peak > 0 ? Math.min(30, 0.9 / peak) : 1;
+  for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, pcm[i] * gain)); dv.setInt16(44 + i * 2, v < 0 ? v * 32768 : v * 32767, true); }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+/* ---------- Tilstand og feil ---------- */
+function showErr(msg) { const e = $('err'); e.textContent = msg; e.hidden = !msg; }
+function setBusy(on, txt) {
+  $('rec').classList.toggle('busy', on); $('rec').disabled = on; $('file').disabled = on;
+  $('rec').setAttribute('aria-label', on ? 'Analyserer' : 'Start opptak');
+  if (on) $('hint').textContent = txt || 'Analyserer …';
+}
+function progress(p) { $('hint').textContent = `Analyserer … ${Math.round(p * 100)} %`; }
+
+async function runAnalysis(x, sr, src, audioUrl, dlName) {
+  setBusy(true);
+  try {
+    const res = await T.analyze(x, sr, progress);
+    if (res.voicedSec < 1.5) {
+      showErr('Hørte nesten ingen toner. Prøv igjen nærmere lydkilden, eller med et lengre opptak.');
+      resetTop(); $('hint').textContent = 'Trykk i midten for å ta opp'; return;
+    }
+    const v = {
+      t: Date.now(), src, duration: res.duration, voicedSec: res.voicedSec, tuningCents: res.tuningCents,
+      chroma: res.chroma, keys: res.keys.map(k => ({ tonic: k.tonic, mode: k.mode, prob: k.prob })),
+      chords: res.chords.filter(c => c.end - c.start >= 0.3).slice(0, 300).map(c => ({ c: c.c, start: +c.start.toFixed(2), end: +c.end.toFixed(2) })),
+      chordRel: res.chordRel, tempo: res.tempo, confidence: res.confidence, audioUrl, dlName,
+    };
+    saveHist(v);
+    setBusy(false);
+    render(v);
+  } catch (e) {
+    showErr('Noe gikk galt under analysen: ' + (e && e.message || e));
+  } finally { setBusy(false); if (!view) $('hint').textContent = 'Trykk i midten for å ta opp'; }
+}
+
+/* ---------- Opptak ---------- */
+const MAX_SEC = 240;
+let rec = null;
+const WORKLET = `class R extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const c=i[0]&&i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===2048){this.port.postMessage(this.b);this.b=new Float32Array(2048);this.n=0}}}return true}}registerProcessor('toneart-rec',R)`;
+
+async function startRec() {
+  showErr('');
+  stopListen(true);
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showErr(location.protocol === 'http:' ? 'Mikrofonen virker bare når siden åpnes over https.' : 'Denne nettleseren gir ikke tilgang til mikrofonen. Prøv Chrome eller Safari.');
+    return;
+  }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (e) {
+    showErr(e && e.name === 'NotAllowedError' ? 'Fikk ikke lov til å bruke mikrofonen. Gi nettleseren tilgang til mikrofonen for denne siden, og prøv igjen.' : 'Fant ingen mikrofon å bruke.');
+    return;
+  }
+  const ctx = new AC();
+  try { await ctx.resume(); } catch (e) {}
+  const src = ctx.createMediaStreamSource(stream);
+  const mute = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination);
+  const r = { stream, ctx, src, mute, chunks: [], len: 0, live: new T.Live(ctx.sampleRate), t0: Date.now(), level: 0, node: null };
+  const onChunk = c => {
+    if (!r.on) return;
+    r.chunks.push(c); r.len += c.length; r.live.push(c);
+    let s = 0; for (let i = 0; i < c.length; i += 4) s += c[i] * c[i];
+    r.level = Math.sqrt(s / (c.length / 4));
+  };
+  try {
+    const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
+    await ctx.audioWorklet.addModule(url);
+    r.node = new AudioWorkletNode(ctx, 'toneart-rec');
+    r.node.port.onmessage = e => onChunk(e.data);
+  } catch (e) {
+    r.node = ctx.createScriptProcessor(4096, 1, 1);
+    r.node.onaudioprocess = e => onChunk(new Float32Array(e.inputBuffer.getChannelData(0)));
+  }
+  src.connect(r.node); r.node.connect(mute);
+  r.on = true;
+  rec = r;
+  try { if (navigator.wakeLock) r.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  view = null;
+  $('chordSec').hidden = true; $('listenSec').hidden = true; $('dlRec').hidden = true;
+  $('rec').classList.add('on'); $('rec').setAttribute('aria-label', 'Stopp opptak');
+  resetTop('Lytter …');
+  r.note = '';
+  r.timer = setInterval(() => {
+    const sec = (Date.now() - r.t0) / 1000;
+    $('hint').textContent = `Lytter · ${fmtTime(sec)}${r.note ? ' · tone nå ' + r.note : ''} · trykk for å stoppe`;
+    const lv = Math.min(1, Math.max(0, (20 * Math.log10(r.level + 1e-6) + 60) / 55));
+    $('rec').style.setProperty('--lvl', lv.toFixed(2));
+    if (sec >= MAX_SEC) stopRec();
+  }, 80);
+  r.ui = setInterval(() => renderLive(r, r.live.snapshot()), 400);
+}
+function renderLive(r, s) {
+  const best = s.keys && s.keys[0];
+  if (best && s.voicedSec >= 2) {
+    showKey(best, true);
+    $('sConf').textContent = pct(best.prob);
+    $('sTempo').textContent = '–';
+    drawWheel(s.keys, best);
+  }
+  const n = s.cur.note;
+  if (n != null) { const m = Math.round(n), pc = ((m % 12) + 12) % 12; r.note = `${T.pcName(pc, best || null, notation)}${Math.floor(m / 12) - 1}`; }
+  else r.note = '';
+}
+async function stopRec() {
+  const r = rec; if (!r || !r.on) return;
+  r.on = false; rec = null;
+  clearInterval(r.timer); clearInterval(r.ui);
+  try { r.src.disconnect(); r.node.disconnect(); } catch (e) {}
+  r.stream.getTracks().forEach(t => t.stop());
+  try { if (r.lock) r.lock.release(); } catch (e) {}
+  const sr = r.ctx.sampleRate;
+  try { await r.ctx.close(); } catch (e) {}
+  $('rec').classList.remove('on'); $('rec').style.setProperty('--lvl', 0); $('rec').setAttribute('aria-label', 'Start opptak');
+  const pcm = new Float32Array(r.len);
+  let o = 0; for (const c of r.chunks) { pcm.set(c, o); o += c.length; }
+  if (pcm.length < sr * 1.5) { showErr('Opptaket ble for kort. Ta opp minst noen sekunder.'); resetTop(); $('hint').textContent = 'Trykk i midten for å ta opp'; return; }
+  let peak = 0; for (let i = 0; i < pcm.length; i += 8) peak = Math.max(peak, Math.abs(pcm[i]));
+  if (peak < 1e-5) { showErr('Mikrofonen ga bare stillhet. Sjekk at ingen annen app bruker mikrofonen.'); resetTop(); $('hint').textContent = 'Trykk i midten for å ta opp'; return; }
+  const url = URL.createObjectURL(wavBlob(pcm, sr));
+  setBusy(true, 'Forbereder …');
+  let x;
+  try { x = await toMono22k(makeBuffer(pcm, sr)); }
+  catch (e) { setBusy(false); showErr('Klarte ikke å lese opptaket: ' + (e && e.message || e)); return; }
+  const now = new Date(), p2 = n => String(n).padStart(2, '0');
+  const dlName = `toneart-opptak-${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}-${p2(now.getHours())}${p2(now.getMinutes())}.wav`;
+  await runAnalysis(x, 22050, 'Mikrofonopptak', url, dlName);
+}
+$('rec').addEventListener('click', () => { if (rec && rec.on) stopRec(); else startRec(); });
+
+/* ---------- Lydfil ---------- */
+$('file').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  showErr(''); stopListen(true); view = null;
+  setBusy(true, 'Leser filen …');
+  let x;
+  try {
+    const buf = await decode(await f.arrayBuffer());
+    x = await toMono22k(buf, 300);
+  } catch (err) {
+    setBusy(false); $('hint').textContent = 'Trykk i midten for å ta opp';
+    showErr('Klarte ikke å lese lydfilen. Prøv en vanlig lydfil, for eksempel MP3, M4A eller WAV.'); return;
+  }
+  await runAnalysis(x, 22050, 'Fil: ' + f.name, URL.createObjectURL(f));
+});
+
+drawWheel(null, null);
+renderHist();
+}
+</script>
+</body>
+</html>
