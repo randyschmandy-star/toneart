@@ -53,8 +53,8 @@ main{max-width:430px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-dire
 .cb{background:none;border:0;padding:2px 6px;margin:0 -2px;border-radius:8px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
 .cb.sm{font-family:Inter,sans-serif;font-size:15px;color:var(--mut);padding:2px 4px;min-height:36px}
 .cb.on{background:#BE123C;color:#fff}
-.tabs{display:flex;gap:4px;background:var(--pale);border-radius:999px;padding:4px;align-self:center}
-.tabs button{border:0;background:none;min-height:40px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:500;color:var(--soft)}
+.tabs{display:flex;gap:2px;background:var(--pale);border-radius:999px;padding:4px;align-self:stretch}
+.tabs button{flex:1 1 auto;border:0;background:none;min-height:40px;padding:0 6px;border-radius:999px;font-size:14px;font-weight:500;color:var(--soft)}
 .tabs button[aria-selected=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .tabpane{display:flex;flex-direction:column;gap:20px}
 .gauge{width:min(100%,320px);display:block;margin:8px auto 0}
@@ -94,6 +94,74 @@ main{max-width:430px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-dire
 .hi b{font-family:var(--serif);font-size:20px;font-weight:600}
 .hi em{font-style:normal;color:var(--mut);font-size:14px;align-self:center}
 .hi span{grid-column:1/-1;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow1{display:flex;align-items:baseline;justify-content:space-between}
+.mname{font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.3;color:var(--soft)}
+.mrow2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rb{width:48px;height:48px;flex:none;border-radius:24px;border:1.5px solid var(--edge);background:#fff;display:grid;place-items:center;padding:0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.mbpm{display:flex;align-items:flex-end;gap:6px}
+.mbpm b{font-family:var(--serif);font-weight:600;font-size:88px;line-height:.78;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.mbpm span{font-size:13px;font-weight:600;padding-bottom:2px}
+.mcol{display:flex;flex-direction:column;gap:10px}
+.mbeats{display:flex;gap:6px}
+.mbeat{flex:1 1 0;min-width:0;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border-radius:14px;border:2px solid var(--edge);background:#fff;color:var(--ink);touch-action:manipulation}
+.mbeat b{font-family:var(--serif);font-size:26px;font-weight:600;line-height:1}
+.mbeat span{font-size:11px;font-weight:500}
+.mbeat.s3{border-color:var(--acc);color:#9F1239}
+.mbeat.s0{border-style:dashed;border-color:var(--line);color:#737373}
+.mbeat.now{background:var(--ink);border-color:var(--ink);color:#fff}
+.mbeat.now.s3{background:var(--acc);border-color:var(--acc);color:#fff}
+.seg{display:flex;gap:4px;background:var(--pale);border-radius:999px;padding:4px}
+.seg button{flex:1 1 0;min-width:0;min-height:40px;border:0;border-radius:999px;padding:0 6px;background:none;font-size:15px;font-weight:500;color:var(--soft)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mtrain{display:flex;align-items:center;gap:12px;min-height:44px}
+.mtrain>span{flex:1;font-size:16px;font-weight:500}
+.sw{width:52px;height:32px;flex:none;border-radius:16px;border:0;padding:3px;display:flex;justify-content:flex-start;background:#A3A3A3}
+.sw span{display:block;width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw[aria-checked=true]{justify-content:flex-end;background:var(--acc)}
+.msteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mstep{display:flex;flex-direction:column;align-items:center;gap:4px}
+.mstep .v{font-family:var(--serif);font-size:24px;line-height:1.3;white-space:nowrap}
+.mstep .v small{font-family:Inter,sans-serif;font-size:12px;color:var(--mut)}
+.mstep .bb{display:flex;gap:6px;margin-top:2px}
+.mstep .bb button{width:44px;height:44px;border-radius:22px;border:1.5px solid var(--edge);background:#fff;display:grid;place-items:center;padding:0}
+.mstat{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mstat span{font-size:14px;color:var(--soft)}
+.mbar{height:6px;border-radius:3px;background:var(--pale);overflow:hidden}
+.mbar div{height:6px;width:0;background:var(--ink);border-radius:3px}
+.tbtn .play{display:block}.tbtn.on .play{display:none}
+.subtabs{display:flex;gap:24px;border-bottom:1px solid var(--line)}
+.subtabs button{min-height:44px;border:0;background:none;padding:0;margin-bottom:-1px;font-size:15px;font-weight:500;color:var(--mut);border-bottom:2px solid transparent}
+.subtabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.hint2{margin:-6px 0 0;font-size:14px;color:var(--soft)}
+#hWheel{width:100%;height:100%;display:block}
+#hWheel text{font-family:var(--serif);pointer-events:none}
+.hwb{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;background:transparent;border-radius:10px}
+.hcenter{position:absolute;left:50%;top:50%;width:33.8%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 0 0 8px #fff;pointer-events:none}
+.hcenter b{font-family:var(--serif);font-weight:600;font-size:40px;line-height:1}
+.hcenter b.long{font-size:26px}
+.hcenter span{font-size:11px;letter-spacing:.06em}
+.hlegend{display:flex;justify-content:center;gap:24px;font-size:14px;color:var(--soft);margin-top:-8px}
+.hlegend span{display:flex;align-items:center;gap:6px}
+.hlegend i{display:block;width:12px;height:12px;border-radius:6px;background:var(--acc)}
+.hlegend i.k{background:var(--ink)}
+.hres{display:flex;flex-direction:column;gap:4px}
+.hres b{font-family:var(--serif);font-weight:600;line-height:.78;letter-spacing:-.04em;font-size:150px}
+.hres span{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1.3}
+.pill .ic.hk{width:38px;height:38px;border-radius:19px;font-family:var(--serif);font-weight:600;font-size:16px}
+.pill .ic.hk.sm{font-size:12px}
+.hkeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.hkeys button{min-height:44px;border-radius:12px;padding:0;font-size:15px;font-weight:500;border:1.5px solid var(--edge);background:#fff}
+.hkeys button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+#hRows{display:flex;flex-direction:column;margin-top:4px}
+.hrow{display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 0;border-top:1px solid var(--line)}
+.hrow:first-child{border-top:0}
+.hrow .s{width:124px;flex:none;display:flex;flex-direction:column;gap:2px}
+.hrow .s b{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.2}
+.hrow .s em{font-style:normal;font-size:12px;font-weight:600;color:#9F1239}
+.hrow .m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hrow .m b{font-size:15px;font-weight:600}
+.hrow .m span{font-size:13px;color:var(--mut)}
+.hrow .st{font-family:var(--serif);font-size:17px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -101,7 +169,9 @@ main{max-width:430px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-dire
 <main>
  <div class="tabs" role="tablist" aria-label="Velg verktøy">
   <button type="button" role="tab" id="tabBtnKey" aria-selected="true" aria-controls="tabKey">Toneart</button>
-  <button type="button" role="tab" id="tabBtnTune" aria-selected="false" aria-controls="tabTune">Stemmeapparat</button>
+  <button type="button" role="tab" id="tabBtnTune" aria-selected="false" aria-controls="tabTune">Stemming</button>
+  <button type="button" role="tab" id="tabBtnMet" aria-selected="false" aria-controls="tabMet">Metronom</button>
+  <button type="button" role="tab" id="tabBtnHarp" aria-selected="false" aria-controls="tabHarp">Munnspill</button>
  </div>
 <div id="tabKey" class="tabpane" role="tabpanel" aria-labelledby="tabBtnKey">
  <div class="wheelwrap">
@@ -168,6 +238,69 @@ main{max-width:430px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-dire
   <svg class="mic" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
   <span class="stop"></span>
  </button>
+</div>
+<div id="tabMet" class="tabpane" role="tabpanel" aria-labelledby="tabBtnMet" hidden>
+ <div class="mrow1"><span class="lbl">Tempo</span><span class="mname" id="mName">Andante</span></div>
+ <div class="mrow2">
+  <button type="button" class="rb" id="mMinus" aria-label="Senk tempoet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+  <div class="mbpm" aria-live="off"><b id="mBpm">80</b><span>BPM</span></div>
+  <button type="button" class="rb" id="mPlus" aria-label="Øk tempoet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+ </div>
+ <div class="rule2"></div>
+ <div class="mcol">
+  <span class="lbl">Slag – trykk for å endre</span>
+  <div class="mbeats" id="mBeats"></div>
+  <div class="seg" id="mMeter" role="group" aria-label="Takt"><button type="button" data-m="2">2/4</button><button type="button" data-m="3">3/4</button><button type="button" data-m="4">4/4</button><button type="button" data-m="6">6/8</button></div>
+ </div>
+ <div class="rule1"></div>
+ <div class="mcol">
+  <div class="mtrain"><span>Øk tempoet gradvis</span><button type="button" role="switch" class="sw" id="mTrain" aria-checked="false" aria-label="Øk tempoet gradvis"><span></span></button></div>
+  <div id="mTrainBox" hidden>
+   <div class="msteps" id="mSteps">
+  <div class="mstep"><span class="lbl">Mål</span><span class="v"><span id="mTo">0</span> <small id="mToU">BPM</small></span><span class="bb"><button type="button" data-k="to" data-d="-1" aria-label="Mål: mindre"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-k="to" data-d="1" aria-label="Mål: mer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span></div>
+  <div class="mstep"><span class="lbl">Øk med</span><span class="v"><span id="mStepV">0</span> <small id="mStepVU">BPM</small></span><span class="bb"><button type="button" data-k="step" data-d="-1" aria-label="Øk med: mindre"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-k="step" data-d="1" aria-label="Øk med: mer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span></div>
+  <div class="mstep"><span class="lbl">Hver</span><span class="v"><span id="mEvery">0</span> <small id="mEveryU">takter</small></span><span class="bb"><button type="button" data-k="every" data-d="-1" aria-label="Hver: mindre"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-k="every" data-d="1" aria-label="Hver: mer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span></div>
+   </div>
+   <div class="mstat"><span id="mStatus"></span><div class="mbar"><div id="mBar"></div></div></div>
+  </div>
+ </div>
+ <button type="button" class="tbtn" id="mStart" aria-label="Start metronomen">
+  <svg class="play" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+  <span class="stop"></span>
+ </button>
+</div>
+<div id="tabHarp" class="tabpane" role="tabpanel" aria-labelledby="tabBtnHarp" hidden>
+ <div class="subtabs" role="tablist" aria-label="Velg visning">
+  <button type="button" role="tab" id="hTabFind" aria-selected="true" aria-controls="hFind">Finn munnspillet</button>
+  <button type="button" role="tab" id="hTabMine" aria-selected="false" aria-controls="hMine">Munnspillet mitt</button>
+ </div>
+ <div id="hFind" class="tabpane" role="tabpanel" aria-labelledby="hTabFind">
+  <p class="hint2">Trykk på låtens toneart i sirkelen. Midten viser munnspillet du trenger.</p>
+  <div class="wheelwrap">
+   <svg id="hWheel" viewBox="0 0 320 320" role="img" aria-label="Kvintsirkelen. Låtens toneart er rosa, munnspillet er svart."></svg>
+   <div id="hBtns"></div>
+   <div class="hcenter" aria-hidden="true"><b id="hCenter">C</b><span>munnspill</span></div>
+  </div>
+  <div class="hlegend"><span><i></i>Låten</span><span><i class="k"></i>Munnspillet</span></div>
+  <div class="rule2"></div>
+  <div class="keyrow">
+   <div class="hres"><b id="hHarp">C</b><span>munnspill</span></div>
+   <dl class="stats">
+    <div><dt class="lbl">Låten</dt><dd id="hSong">G-dur</dd></div>
+    <div><dt class="lbl">Start på</dt><dd id="hStart">2 sug</dd></div>
+   </dl>
+  </div>
+  <p class="note" id="hStamp" hidden></p>
+  <div class="rule1"></div>
+  <div><span class="lbl">Posisjon</span><div class="pills" id="hPills"></div></div>
+ </div>
+ <div id="hMine" class="tabpane" role="tabpanel" aria-labelledby="hTabMine" hidden>
+  <p class="hint2">Velg munnspillet du har, og se hvilke låter det passer til.</p>
+  <div><span class="lbl">Munnspillet mitt er i</span><div class="hkeys" id="hKeys"></div></div>
+  <p class="note" id="hMineStamp" hidden></p>
+  <div class="rule2"></div>
+  <div><span class="lbl">Det passer til låter i</span><div id="hRows"></div></div>
+ </div>
 </div>
 </main>
 
@@ -1076,6 +1209,7 @@ let rec = null;
 const WORKLET = `class R extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const c=i[0]&&i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===2048){this.port.postMessage(this.b);this.b=new Float32Array(2048);this.n=0}}}return true}}registerProcessor('toneart-rec',R)`;
 
 async function startRec() {
+  mtStop();
   showErr('');
   stopListen(true);
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -1183,14 +1317,14 @@ $('file').addEventListener('change', async e => {
 });
 
 /* ---------- Faner ---------- */
+const TABS = { key: ['tabKey', 'tabBtnKey'], tune: ['tabTune', 'tabBtnTune'], met: ['tabMet', 'tabBtnMet'], harp: ['tabHarp', 'tabBtnHarp'] };
 function showTab(which) {
-  const tune = which === 'tune';
-  $('tabKey').hidden = tune; $('tabTune').hidden = !tune;
-  $('tabBtnKey').setAttribute('aria-selected', String(!tune)); $('tabBtnTune').setAttribute('aria-selected', String(tune));
-  if (tune) { stopListen(true); if (rec && rec.on) stopRec(); } else tunerStop();
+  for (const k in TABS) { $(TABS[k][0]).hidden = k !== which; $(TABS[k][1]).setAttribute('aria-selected', String(k === which)); }
+  if (which !== 'key') { stopListen(true); if (rec && rec.on) stopRec(); }
+  if (which !== 'tune') tunerStop();
+  if (which === 'harp') hpSync();
 }
-$('tabBtnKey').addEventListener('click', () => showTab('key'));
-$('tabBtnTune').addEventListener('click', () => showTab('tune'));
+for (const k in TABS) $(TABS[k][1]).addEventListener('click', () => showTab(k));
 
 /* ---------- Stemmeapparat ---------- */
 const NOTE_NO = ['C', 'Ciss', 'D', 'Diss', 'E', 'F', 'Fiss', 'G', 'Giss', 'A', 'B', 'H'];
@@ -1246,6 +1380,7 @@ function tunerShow(f) {
   $('tNeedle').style.transform = `rotate(${Math.max(-50, Math.min(50, cents)) * 1.8}deg)`;
 }
 async function tunerStart() {
+  mtStop();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('tCents').textContent = 'Mikrofonen er ikke tilgjengelig her.'; return; }
   try { tu.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
   catch (e) { $('tCents').textContent = 'Fikk ikke lov til å bruke mikrofonen.'; return; }
@@ -1279,6 +1414,201 @@ function tunerStop() {
   $('tCents').textContent = 'Trykk på knappen og spill eller syng en tone';
 }
 $('tBtn').addEventListener('click', () => { if (tu.timer) tunerStop(); else tunerStart(); });
+
+/* ---------- Metronom ---------- */
+const mt = Object.assign({ bpm: 80, meter: 4, acc: null, train: false, to: 120, step: 4, every: 4 }, store.get('toneart.metro', {}));
+const TEMPO_NAMES = [[60, 'Largo'], [66, 'Larghetto'], [76, 'Adagio'], [108, 'Andante'], [120, 'Moderato'], [168, 'Allegro'], [200, 'Presto'], [1e9, 'Prestissimo']];
+const tempoName = b => TEMPO_NAMES.find(x => b < x[0])[1];
+const ACC_NAME = { 3: 'Sterk', 2: 'Vanlig', 0: 'Stille' }, ACC_NEXT = { 3: 2, 2: 0, 0: 3 };
+const mtDefaultAcc = m => Array.from({ length: m }, (_, i) => (i === 0 || (m === 6 && i === 3) ? 3 : 2));
+if (![2, 3, 4, 6].includes(mt.meter)) mt.meter = 4;
+if (!Array.isArray(mt.acc) || mt.acc.length !== mt.meter) mt.acc = mtDefaultAcc(mt.meter);
+Object.assign(mt, { on: false, ac: null, out: null, timer: null, raf: 0, queue: [], beat: 0, bar: 0, next: 0, cur: mt.bpm, from: mt.bpm, shown: -1, shownBpm: mt.bpm, shownBar: 0, lock: null });
+function mtSave() { store.set('toneart.metro', { bpm: mt.on && mt.train ? mt.from : mt.bpm, meter: mt.meter, acc: mt.acc, train: mt.train, to: mt.to, step: mt.step, every: mt.every }); }
+function mtBuildBeats() {
+  $('mBeats').innerHTML = mt.acc.map((lv, i) => `<button type="button" class="mbeat s${lv}" data-i="${i}" aria-label="Slag ${i + 1}: ${ACC_NAME[lv].toLowerCase()}. Trykk for å endre."><b>${i + 1}</b><span>${ACC_NAME[lv]}</span></button>`).join('');
+  mtMark();
+}
+function mtMark() { $('mBeats').querySelectorAll('.mbeat').forEach((b, i) => b.classList.toggle('now', mt.on && i === mt.shown && mt.acc[i] > 0)); }
+function mtShow() {
+  const b = mt.on ? mt.shownBpm : mt.bpm;
+  $('mBpm').textContent = b; $('mName').textContent = tempoName(b);
+  $('mMeter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.m === mt.meter)));
+  $('mTrain').setAttribute('aria-checked', String(mt.train)); $('mTrainBox').hidden = !mt.train;
+  $('mTo').textContent = mt.to; $('mStepV').textContent = mt.step; $('mEvery').textContent = mt.every; $('mEveryU').textContent = mt.every === 1 ? 'takt' : 'takter';
+  const every = mt.every === 1 ? 'hver takt' : `hver ${mt.every}. takt`;
+  $('mStatus').textContent = !mt.on ? `Øker med ${mt.step} BPM ${every}, til ${mt.to} BPM`
+    : b >= mt.to ? `Målet på ${mt.to} BPM er nådd`
+    : `Takt ${Math.max(0, mt.shownBar - 1) % mt.every + 1} av ${mt.every} · neste: ${Math.min(mt.to, b + mt.step)} BPM`;
+  const p = mt.on && mt.to > mt.from ? Math.max(0, Math.min(1, (b - mt.from) / (mt.to - mt.from))) : 0;
+  $('mBar').style.width = Math.round(p * 100) + '%';
+  $('mStart').classList.toggle('on', mt.on); $('mStart').setAttribute('aria-label', mt.on ? 'Stopp metronomen' : 'Start metronomen');
+}
+function mtClick(t, lv) {
+  if (!lv || !mt.out) return;
+  const ac = mt.ac, o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.value = lv === 3 ? 1568 : 1046;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(lv === 3 ? 0.7 : 0.4, t + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  o.connect(g); g.connect(mt.out); o.start(t); o.stop(t + 0.06);
+}
+function mtSchedule() {
+  if (!mt.on) return;
+  const ac = mt.ac;
+  if (mt.next < ac.currentTime) mt.next = ac.currentTime + 0.02;
+  while (mt.next < ac.currentTime + 0.12) {
+    const b = mt.beat;
+    if (b === 0) { mt.bar++; if (mt.train && mt.bar > 1 && (mt.bar - 1) % mt.every === 0 && mt.cur < mt.to) mt.cur = Math.min(mt.to, mt.cur + mt.step); }
+    mtClick(mt.next, mt.acc[b] || 0);
+    mt.queue.push({ t: mt.next, b, bpm: mt.cur, bar: mt.bar });
+    mt.next += 60 / mt.cur;
+    mt.beat = (b + 1) % mt.meter;
+  }
+}
+function mtFrame() {
+  if (!mt.on) return;
+  const now = mt.ac.currentTime; let hit = false;
+  while (mt.queue.length && mt.queue[0].t <= now) { const q = mt.queue.shift(); mt.shown = q.b; mt.shownBpm = q.bpm; mt.shownBar = q.bar; hit = true; }
+  if (hit) { mtMark(); mtShow(); }
+  mt.raf = requestAnimationFrame(mtFrame);
+}
+async function mtStart() {
+  if (mt.on) return;
+  if (!mt.ac) mt.ac = new AC();
+  try { await mt.ac.resume(); } catch (e) {}
+  mt.out = mt.ac.createGain(); mt.out.connect(mt.ac.destination);
+  Object.assign(mt, { on: true, from: mt.bpm, cur: mt.bpm, shownBpm: mt.bpm, beat: 0, bar: 0, shown: -1, shownBar: 0, queue: [], next: mt.ac.currentTime + 0.08 });
+  mtSchedule(); mt.timer = setInterval(mtSchedule, 25); mt.raf = requestAnimationFrame(mtFrame);
+  mtShow();
+  try { if (navigator.wakeLock) mt.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+function mtStop() {
+  if (!mt.on) return;
+  mt.on = false; clearInterval(mt.timer); mt.timer = null; cancelAnimationFrame(mt.raf); mt.queue = []; mt.shown = -1;
+  try { mt.out.disconnect(); } catch (e) {} mt.out = null;
+  mt.bpm = mt.train ? mt.from : mt.cur;
+  try { if (mt.lock) mt.lock.release(); } catch (e) {} mt.lock = null;
+  mtMark(); mtShow(); mtSave();
+}
+function mtSetBpm(v) {
+  v = Math.max(30, Math.min(260, Math.round(v)));
+  mt.bpm = v; if (mt.on) { mt.cur = v; mt.shownBpm = v; }
+  mtShow(); mtSave();
+}
+function mtHold(btn, d) {
+  let t1 = 0, t2 = 0;
+  const go = () => mtSetBpm((mt.on ? mt.cur : mt.bpm) + d);
+  const end = () => { clearTimeout(t1); clearInterval(t2); };
+  btn.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); go(); end(); t1 = setTimeout(() => { t2 = setInterval(go, 70); }, 450); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, end));
+  btn.addEventListener('click', e => { if (e.detail === 0) go(); });
+}
+mtHold($('mMinus'), -1); mtHold($('mPlus'), 1);
+$('mBeats').addEventListener('click', e => {
+  const b = e.target.closest('.mbeat'); if (!b) return;
+  const i = +b.dataset.i; mt.acc[i] = ACC_NEXT[mt.acc[i]];
+  b.className = 'mbeat s' + mt.acc[i]; b.querySelector('span').textContent = ACC_NAME[mt.acc[i]];
+  b.setAttribute('aria-label', `Slag ${i + 1}: ${ACC_NAME[mt.acc[i]].toLowerCase()}. Trykk for å endre.`);
+  mtMark(); mtSave();
+});
+$('mMeter').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const m = +b.dataset.m; if (m === mt.meter) return;
+  mt.meter = m; mt.acc = mtDefaultAcc(m); mt.beat = 0;
+  mtBuildBeats(); mtShow(); mtSave();
+});
+$('mTrain').addEventListener('click', () => { mt.train = !mt.train; mtShow(); mtSave(); });
+$('mSteps').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.k, d = +b.dataset.d, R = { to: [5, 40, 260], step: [1, 1, 20], every: [1, 1, 16] }[k];
+  mt[k] = Math.max(R[1], Math.min(R[2], mt[k] + d * R[0]));
+  mtShow(); mtSave();
+});
+$('mStart').addEventListener('click', () => { if (mt.on) mtStop(); else mtStart(); });
+mtBuildBeats(); mtShow();
+
+/* ---------- Munnspill ---------- */
+const HN = notation === 'no' ? ['C', 'Dess', 'D', 'Ess', 'E', 'F', 'Fiss', 'G', 'Ass', 'A', 'B', 'H'] : ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const HST = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const HPOS = [
+  { n: 1, name: 'Straight harp', use: 'folk og country', start: '4 blås', minor: false, off: 0 },
+  { n: 2, name: 'Cross harp', use: 'blues, rock og pop', start: '2 sug', minor: false, off: 5 },
+  { n: 3, name: 'Slant harp', use: 'mollblues', start: '4 sug', minor: true, off: 10 },
+  { n: 4, name: 'Ren moll', use: 'mollmelodier', start: '6 sug', minor: true, off: 3 },
+  { n: 5, name: 'Frygisk', use: 'eksotisk moll', start: '2 blås', minor: true, off: 8 },
+];
+const H_MAJ = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+const hp = Object.assign({ song: 7, minor: false, pos: 2, mine: 0, view: 'find', seen: '' }, store.get('toneart.harp', {}));
+const hpSave = () => store.set('toneart.harp', { song: hp.song, minor: hp.minor, pos: hp.pos, mine: hp.mine, view: hp.view, seen: hp.seen });
+const hpHarp = (s, n) => (s + HPOS[n - 1].off) % 12;
+const hpKey = (s, minor) => kn({ tonic: s, mode: minor ? 'min' : 'maj' });
+const hpShort = (s, minor) => hpKey(s, minor).replace(/-(dur|moll)$/, '');
+const hpStamp = h => (HST[h] !== HN[h] ? `Står ${HST[h]} på munnspillet` : '');
+function hpLatest() {
+  const v = view || history[0];
+  if (!v || !v.keys || !v.keys.length) return null;
+  const k = mainKey(v);
+  return k ? { tonic: k.tonic, mode: k.mode, id: `${k.tonic}${k.mode}${v.t || ''}` } : null;
+}
+function hpSync() {
+  const k = hpLatest();
+  if (k && k.id !== hp.seen) { hp.seen = k.id; hp.song = k.tonic; hp.minor = k.mode === 'min'; hp.pos = hp.minor ? 3 : 2; hpSave(); }
+  hpRender();
+}
+function hpWheel() {
+  const cx = 160, cy = 160, g = 0.012, hk = hpHarp(hp.song, hp.pos);
+  const pt = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  const arc = (r0, r1, a0, a1) => { const [x0, y0] = pt(r1, a0), [x1, y1] = pt(r1, a1), [x2, y2] = pt(r0, a1), [x3, y3] = pt(r0, a0); return `M${x0.toFixed(1)},${y0.toFixed(1)}A${r1},${r1} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}A${r0},${r0} 0 0 0 ${x3.toFixed(1)},${y3.toFixed(1)}Z`; };
+  let segs = '', ring = '', btns = '';
+  for (let i = 0; i < 12; i++) {
+    const a0 = (i * 30 - 105) * Math.PI / 180 + g, a1 = (i * 30 - 75) * Math.PI / 180 - g, am = (a0 + a1) / 2;
+    for (const [semi, minor, r0, r1] of [[H_MAJ[i], false, 112, 156], [(H_MAJ[i] + 9) % 12, true, 74, 109]]) {
+      const label = hpShort(semi, minor), isSong = semi === hp.song && minor === hp.minor, isHarp = !minor && semi === hk, [tx, ty] = pt((r0 + r1) / 2, am);
+      if (isHarp) ring = `<path d="${arc(r0 + 2, r1 - 2, a0 + 0.01, a1 - 0.01)}" fill="none" stroke="#0A0A0A" stroke-width="4" stroke-linejoin="round"/>`;
+      const fill = isSong ? '#BE123C' : isHarp ? '#0A0A0A' : '#F5F5F5', tc = isSong || isHarp ? '#FFFFFF' : '#262626';
+      const fs = minor ? (label.length > 3 ? 11 : 14) : (label.length > 3 ? 13 : 17);
+      segs += `<path d="${arc(r0, r1, a0, a1)}" fill="${fill}"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="${isSong || isHarp ? 600 : 400}" fill="${tc}">${esc(label)}</text>`;
+      const bw = minor ? 44 : 60, bh = minor ? 34 : 44;
+      btns += `<button type="button" class="hwb" data-s="${semi}" data-m="${minor ? 1 : 0}" aria-pressed="${isSong}" aria-label="${esc(hpKey(semi, minor))}" style="left:${(tx / 3.2).toFixed(2)}%;top:${(ty / 3.2).toFixed(2)}%;width:${bw}px;height:${bh}px"></button>`;
+    }
+  }
+  $('hWheel').innerHTML = segs + ring; $('hBtns').innerHTML = btns;
+}
+function hpRender() {
+  const find = hp.view !== 'mine';
+  $('hTabFind').setAttribute('aria-selected', String(find)); $('hTabMine').setAttribute('aria-selected', String(!find));
+  $('hFind').hidden = !find; $('hMine').hidden = find;
+  const p = HPOS[hp.pos - 1], hk = hpHarp(hp.song, hp.pos), hn = HN[hk];
+  hpWheel();
+  $('hCenter').textContent = hn; $('hCenter').classList.toggle('long', hn.length > 2);
+  $('hHarp').textContent = hn; $('hHarp').style.fontSize = (hn.length <= 1 ? 150 : hn.length === 2 ? 120 : hn.length === 3 ? 90 : 78) + 'px';
+  $('hSong').textContent = hpKey(hp.song, hp.minor); $('hStart').textContent = p.start;
+  const st = hpStamp(hk); $('hStamp').hidden = !st; $('hStamp').textContent = st;
+  const list = hp.minor ? [3, 4, 5] : [2, 1];
+  $('hPills').innerHTML = list.map((n, i) => {
+    const q = HPOS[n - 1], k = HN[hpHarp(hp.song, n)], on = n === hp.pos;
+    return `<button type="button" class="pill${on ? ' on' : ''}${list.length === 3 && i === 2 ? ' wide' : ''}" data-p="${n}" aria-pressed="${on}" aria-label="${n}. posisjon, ${esc(k)}-munnspill"><span class="ic hk${k.length > 2 ? ' sm' : ''}">${esc(k)}</span><span><b>${n}. posisjon</b><span class="t">${esc(q.name)}</span></span></button>`;
+  }).join('');
+  $('hKeys').innerHTML = HN.map((n, i) => `<button type="button" data-h="${i}" aria-pressed="${i === hp.mine}" aria-label="${esc(n)}-munnspill">${esc(n)}</button>`).join('');
+  const ms = hpStamp(hp.mine); $('hMineStamp').hidden = !ms; $('hMineStamp').textContent = ms;
+  const lk = hpLatest();
+  $('hRows').innerHTML = HPOS.map(q => {
+    const s = (hp.mine - q.off + 12) % 12, match = lk && lk.tonic === s && (lk.mode === 'min') === q.minor;
+    return `<div class="hrow"><span class="s"><b>${esc(hpKey(s, q.minor))}</b>${match ? '<em>som opptaket</em>' : ''}</span><span class="m"><b>${q.n}. posisjon</b><span>${esc(q.name)} · ${esc(q.use)}</span></span><span class="st">${esc(q.start)}</span></div>`;
+  }).join('');
+}
+$('hBtns').addEventListener('click', e => {
+  const b = e.target.closest('.hwb'); if (!b) return;
+  const s = +b.dataset.s, minor = b.dataset.m === '1';
+  if (minor !== hp.minor) hp.pos = minor ? 3 : 2;
+  hp.song = s; hp.minor = minor; hpSave(); hpRender();
+});
+$('hPills').addEventListener('click', e => { const b = e.target.closest('.pill'); if (!b) return; hp.pos = +b.dataset.p; hpSave(); hpRender(); });
+$('hKeys').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hp.mine = +b.dataset.h; hpSave(); hpRender(); });
+$('hTabFind').addEventListener('click', () => { hp.view = 'find'; hpSave(); hpRender(); });
+$('hTabMine').addEventListener('click', () => { hp.view = 'mine'; hpSave(); hpRender(); });
+hpRender();
 
 drawWheel(null, null);
 renderHist();
